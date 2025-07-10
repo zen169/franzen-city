@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Franzen City</title>
+
+        <link
+      rel="icon"
+      type="image/png"
+      href="./media/favicon-96x96.png"
+      sizes="175x175"
+      />
+      <link rel="icon" type="image/svg+xml" href="./media/favicon.svg" />
+    <link rel="shortcut icon" href="./media/favicon.ico" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./media/apple-touch-icon.png"
+    />
+    <meta name="language" content="English" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/media/og-image.webp" />
+    <link rel="manifest" href="./media/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap"
+      rel="stylesheet"
+    />
+    <meta
+      property="og:description"
+      content="This is a game for my lovely girl francine"
+    />
+    <meta
+      name="description"
+      content="This is a game for my lovely girl francine"
+    />
+    <link rel="stylesheet" href="./style.css">
+    </head>
+  <body class="light-theme">
+            <div id="experience">
+                <canvas id="experience-canvas"></canvas>
+            </div>
+
+<!-- Loading Screen -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-text">Loading...</div>
+  <div class="center-container">
+    <button class="enter-button">Start!</button>
+  </div>
+  <div class="instructions-container">
+    <div class="instructions-title">CONTROLS</div>
+    <div class="instructions-list">
+      <div class="instruction-item">WASD - Move character</div>
+      <div class="instruction-item">Space - Jump</div>
+      <div class="instruction-item">Mouse - Click objects to interact</div>
+      <div class="instruction-item">C - Sit down / Stand up</div>
+      <div class="instruction-item">Z/V - Zoom in / Zoom out camera</div>
+    </div>
+  </div>
+</div>
+
+    <!-- Login Screen (add this after the loading screen div) -->
+<div class="login-screen hidden" id="loginScreen">
+  <div class="login-container">
+    <h1 class="login-title">Welcome to Franzen City</h1>
+    
+    <div class="login-form">
+      <input type="text" class="login-input" id="name" placeholder="name">
+      <input type="password" class="login-input" id="password" placeholder="Password">
+      <div class="login-buttons">
+        <button class="login-button" id="loginButton">Login</button>
+        <button class="guest-button" id="guestButton">Continue as Guest</button>
+      </div>
+      <div class="login-message" id="loginMessage"></div>
+    </div>
+  </div>
+</div>
+    
+<div class="title-screen hidden" id="titleScreen">
+  <div class="title-image-container">
+    <img src="media/franzentitle.webp" alt="FRANZEN CITY" class="title-image">
+  </div>
+</div>
+
+<!-- Add this fade overlay element -->
+<div class="fade-overlay" id="fadeOverlay"></div>
+    <div class="subtitle hidden">Subtitle text</div>
+
+<!-- Modal background overlay -->
+<div class="modal-bg-overlay hidden"></div>
+<div class="modal hidden">
+    <div class="modal-wrapper">
+        <div class="modal-header">
+            <h1 class="modal-title">note</h1>
+        </div>
+    <div class="modal-content">
+        <div class="modal-content-wrapper">
+            <div class="modal-note">Lorem ipsum dolor sit amet consectetur adipisicing elit. Id sed quo ipsa saepe facere animi omnis placeat eos minima repellendus in pariatur, molestiae, assumenda debitis laudantium obcaecati neque itaque! Recusandae?
+                </div>
+                <div class="modal-footer">
+            <button class="modal-exit-button">Exit</button>
+        </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Replace all the phone sections with this single reusable structure -->
+<!-- Phone background overlay -->
+<div class="phone-bg-overlay hidden"></div>
+
+<!-- Single reusable phone -->
+<div class="phone">
+    <div class="phone-header">
+        <h3 class="album-title">Album Title</h3>
+        <p class="album-date">Date / Location</p>
+    </div>
+    <div class="album-covers">
+        <!-- Photos will be populated by JavaScript -->
+    </div>
+    <div class="phone-footer">
+        <button class="phone-exit-button">◯</button>
+    </div>
+</div>
+
+<!-- Keep the photo viewer as is -->
+<div class="photo-viewer hidden">
+    <div class="photo-viewer-content">
+        <button class="photo-close-button">×</button>
+        <img src="" alt="Full size photo" class="full-photo">
+    </div>
+</div>
+
+            <script type="importmap">
+            {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@v0.149.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@v0.149.0/examples/jsm/"
+            }
+        }
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
+        <script type="module" src=./main.js></script>
+    </body>
+</html>
