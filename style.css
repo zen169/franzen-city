@@ -558,3 +558,563 @@
     opacity: 0;
     pointer-events: none; /* Prevent interactions when hidden */
 }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Pixelify Sans", sans-serif;
+}
+
+.black-fade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: black;
+  opacity: 1;
+  z-index: 1499; /* Below the title text but above everything else */
+}
+
+:root {
+  --dark-gray: #2c2c36;
+  --pastel-blue: #717dad;
+}
+
+.light-theme {
+  --default-bg: var(--dark-gray);
+}
+
+.dark-theme {
+  --default-bg: var(--pastel-blue);
+}
+
+/* experience */
+#experience {
+    position: fixed;
+    height: 100%;
+    width: 100%;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+}
+
+#experience {
+    height: 100%;
+    width: 100%;
+}
+/* Hidden */
+.hidden {
+    display: none;
+}
+
+/* Loading Screen */
+.loading-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--default-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 8px solid #c7b7a7;
+  z-index: 1000;
+}
+
+.loading-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #c7b7a7;
+  font-size: 36px;
+}
+
+.enter-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #c7b7a7;
+  font-size: 36px;
+  background: var(--default-bg);
+  border: 4px solid #c7b7a7;
+  padding: 8px 20px;
+  opacity: 0;
+}
+
+.enter-button:hover {
+  cursor: pointer;
+  background-color: #c7b7a7;
+  color: var(--default-bg);
+}
+
+/* Enhanced instructions styling */
+/* Updated styles for centered button with instructions */
+.center-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none; /* Let clicks pass through to the button */
+}
+
+.enter-button {
+  position: relative; /* Change from absolute to relative */
+  transform: none; /* Remove transform */
+  top: auto; /* Remove top positioning */
+  left: auto; /* Remove left positioning */
+  pointer-events: auto; /* Make button clickable */
+}
+
+.instructions-container {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #c7b7a7;
+  text-align: center;
+  width: 90%;
+  max-width: 500px;
+  border: 3px solid #c7b7a7;
+  padding: 10px 15px;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1001; /* Make sure it appears above other elements */
+}
+
+/* Keep the rest of the styles the same */
+
+/* Fade overlay for smooth transitions */
+.fade-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: black;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: opacity 1.8s ease-in-out;
+}
+
+.fade-overlay.active {
+    opacity: 1;
+}
+
+/* Login Screen Styles */
+.login-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--default-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 8px solid #c7b7a7;
+  z-index: 999;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 400px;
+  padding: 20px;
+  text-align: center;
+}
+
+.login-title {
+  color: #c7b7a7;
+  font-size: 36px;
+  margin-bottom: 30px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.login-input {
+  background-color: rgba(199, 183, 167, 0.2);
+  border: 4px solid #c7b7a7;
+  color: #c7b7a7;
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 18px;
+  padding: 10px 15px;
+  text-align: center;
+}
+
+.login-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.login-button, .guest-button {
+  background-color: var(--default-bg);
+  border: 4px solid #c7b7a7;
+  color: #c7b7a7;
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 24px;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.login-button:hover, .guest-button:hover {
+  background-color: #c7b7a7;
+  color: var(--default-bg);
+}
+
+.login-message {
+  color: #ff8282;
+  font-size: 18px;
+  min-height: 24px;
+  margin-top: 10px;
+}
+
+.title-screen {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1500;
+}
+
+.title-image-container {
+  opacity: 0;
+  transform: scale(2.0);
+}
+
+.title-image {
+  max-width: 100%;
+  max-height: 50vh;
+  filter: drop-shadow(0 0 500px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 100px #000000);
+}
+
+@media (max-width: 700px) {
+  .title-image {
+    max-width: 100%;
+    max-height: 30vh;
+  }
+}
+
+/* Modal */
+.modal-bg-overlay {
+  z-index: 750;
+  height: 100%;
+  width: 100%;
+  background-color: rgba(0, 0, 0, 0.8); /* Darker overlay */
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+.modal {
+    z-index: 999;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    max-width: 700px;
+    background-color: #e8dfdf;
+    border: 4px solid #ff8282;
+    color: #ff8282;
+    font-size: 26px;
+    transition: background 0.4s ease-in;
+    transition-delay: 0.1s;
+}
+
+.modal-wrapper {
+    padding: 12px;
+}
+
+.modal-header {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    border-bottom: 5px solid #ff8282;
+    margin-bottom: 6px;
+}
+
+.modal-footer {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    border-top: 5px solid #ff8282;
+}
+
+.modal-exit-button {
+    pointer-events: auto;
+    cursor: pointer;
+    color: #ff8282;
+    font-size: 30px;
+    font-weight: bolder;
+    background: none;
+    border: none;
+    position: relative;
+    padding-top: 8px;
+    order: 2;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.modal-content {
+    padding: 24px;
+    text-align: center;
+}
+
+.modal h1 {
+    text-align: center;
+    margin: 0 auto;
+}
+
+.modal-note {
+  white-space: pre-line;
+}
+
+.modal.purple-theme {
+    background-color: #f3e8ff;
+    border: 4px solid #9075ce;
+    color: #9075ce;
+}
+
+.modal.purple-theme .modal-header {
+    border-bottom: 5px solid #9075ce;
+}
+
+.modal.purple-theme .modal-footer {
+    border-top: 5px solid #9075ce;
+}
+
+.modal.purple-theme .modal-exit-button {
+    color: #9075ce;
+}
+
+.modal.yellow-theme {
+    background-color: #fffbeb;
+    border: 4px solid #d9cb06;
+    color: #c0960a;
+}
+
+.modal.yellow-theme .modal-header {
+    border-bottom: 5px solid #d9cb06;
+}
+
+.modal.yellow-theme .modal-footer {
+    border-top: 5px solid #d9cb06;
+}
+
+.modal.yellow-theme .modal-exit-button {
+    color: #c0960a;
+}
+
+/* Phone */
+.phone {
+    z-index: 999;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 400px;
+    height: 700px; /* Made taller for exit button */
+    display: none; /* Hide phone initially */
+    flex-direction: column; /* Stack elements vertically */
+    padding: 20px;
+    box-sizing: border-box;
+    border-radius: 20px;
+    background-color: #000000;
+    border: 2px solid #333;
+}
+
+/* Add a class to show the phone when needed */
+.phone.show {
+    display: flex;
+}
+
+.phone-header {
+    margin-top: 10px;
+    margin-bottom: 15px;
+    color: white;
+}
+
+.album-title {
+    text-align: center;
+    font-size: 28px; /* Even larger */
+    font-weight: bold;
+    margin-top: 20px;
+    margin-bottom: 5px;
+}
+
+.album-date {
+    text-align: left;
+    left: 15px;
+    font-size: 14px;
+    color: #ccc;
+    margin: 0;
+}
+
+.album-covers {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* 2 columns */
+    grid-template-rows: 1fr 1fr; /* 2 rows */
+    gap: 15px; /* Small gap */
+    width: 100%;
+    flex: 1; /* Takes remaining space */
+    margin-bottom: 20px; /* Space before exit button */
+}
+
+.album-cover {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1; /* Keep photos square */
+    object-fit: cover;
+    border-radius: 5px; /* Smaller border radius */
+    background-color: #666; /* Fallback color if images don't load */
+    cursor: pointer; /* Add cursor pointer */
+    transition: transform 0.2s ease; /* Add hover effect */
+}
+
+.album-cover:hover {
+    transform: scale(1.05); /* Slight zoom on hover */
+}
+
+.phone-footer {
+    text-align: center;
+}
+
+.phone-exit-button {
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 28px;
+    background-color: transparent;
+}
+
+/* Phone background overlays */
+.phone-bg-overlay {
+    z-index: 750;
+    height: 100%;
+    width: 100%;
+    background-color: rgba(0, 0, 0, 0.8); /* Darker overlay */
+    position: fixed;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+}
+
+/* Photo viewer styles */
+.photo-viewer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    z-index: 1500;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+/* Show state for photo viewer */
+.photo-viewer.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Make sure hidden class works properly */
+.photo-viewer.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.photo-viewer-content {
+    position: relative;
+    max-width: 90vw; /* Use viewport width */
+    max-height: 90vh; /* Use viewport height */
+    width: auto;
+    height: auto;
+}
+
+.full-photo {
+    max-width: 90vw; /* Fit to screen width */
+    max-height: 90vh; /* Fit to screen height */
+    width: auto;
+    height: auto;
+    object-fit: contain; /* Maintain aspect ratio */
+    border-radius: 10px;
+    image-rendering: pixelated; /* Keep pixel art crisp */
+}
+
+.photo-close-button {
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    background-color: rgba(255, 255, 255, 0.8);
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #000;
+    z-index: 1501;
+}
+
+.photo-close-button:hover {
+    background-color: rgba(255, 255, 255, 1);
+}
+
+.subtitle {
+    position: fixed;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(27, 27, 27, 0.8);
+    color: white;
+    padding: 10px 20px;
+    font-size: 18px;
+    z-index: 500;
+    transition: opacity 0.5s ease-in-out; /* Increased duration and smoother easing */
+    opacity: 0;
+    pointer-events: none; /* Prevent interactions when hidden */
+}
+
+.subtitle.show {
+    opacity: 1;
+    pointer-events: auto; /* Allow interactions when shown */
+}
+
+.subtitle.hidden {
+    opacity: 0;
+    pointer-events: none; /* Prevent interactions when hidden */
+}
