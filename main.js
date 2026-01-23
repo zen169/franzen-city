@@ -1,290 +1,35 @@
-import * as THREE from 'three';
+﻿import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Octree } from "three/addons/math/Octree.js";
 import { Capsule } from "three/addons/math/Capsule.js";
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { RectAreaLightHelper } from 'three/addons/helpers/RectAreaLightHelper.js';
 
-// Sound optimization system
-class SoundManager {
-  constructor() {
-    this.sounds = {};
-    this.activeSounds = new Set();
-    this.isMuted = false;
-    this.soundGroups = {
-      essential: ['ambientSFX', 'clickSFX', 'jumpSFX', 'teleportSFX', 'paperSFX', 'collectSFX'],
-      environment: ['nightambientSFX', 'windSFX', 'birdSFX', 'crowSFX', 'frogSFX', 'roosterSFX'],
-      music: ['mixuemusicSFX', 'chatimemusicSFX', 'mcdomusicSFX'],
-      effects: ['magicSFX', 'jump2SFX', 'phoneSFX', 'flapSFX', 'moneySFX', 'bellSFX', 'chimeSFX', 'tapeSFX'],
-      ambient: ['vr1SFX', 'vr2SFX', 'vr3SFX', 'machineSFX', 'wolfSFX', 'switchSFX', 'flipSFX', 'electricSFX', 'errorSFX']
-    };
-    
-    // Track loaded status
-    this.loaded = {
-      essential: false,
-      environment: false,
-      music: false,
-      effects: false,
-      ambient: false
-    };
-    
-    // Sound definitions (paths, volumes, etc.)
-    this.soundDefinitions = {
-      // Essential sounds (load immediately)
-      ambientSFX: { src: ["./sfx/ambient.ogg"], volume: 5.0, loop: true },
-      clickSFX: { src: ["./sfx/clicksfx.ogg"], volume: 0.5 },
-      jumpSFX: { src: ["./sfx/jumpsfx.ogg"], volume: 0.6 },
-      teleportSFX: { src: ["./sfx/teleportsfx.ogg"], volume: 0.4 },
-      paperSFX: { src: ["./sfx/papersfx.ogg"], volume: 0.9 },
-      collectSFX: { src: ["./sfx/collectsfx.ogg"], volume: 0.6 },
-      
-      // Environment sounds
-      nightambientSFX: { src: ["./sfx/nightambience.ogg"], volume: 2.0, loop: true },
-      windSFX: { src: ["./sfx/windsfx.ogg"], volume: 0.5 },
-      birdSFX: { src: ["./sfx/birdsfx.ogg"], volume: 0.5 },
-      crowSFX: { src: ["./sfx/crowsfx.ogg"], volume: 0.8 },
-      frogSFX: { src: ["./sfx/frogsfx.ogg"], volume: 0.5 },
-      roosterSFX: { src: ["./sfx/roostersfx.ogg"], volume: 0.5 },
-      
-      // Music sounds
-      mixuemusicSFX: { src: ["./sfx/mixuemusic.ogg"], volume: 0.2, loop: true },
-      chatimemusicSFX: { src: ["./sfx/chatimemusicsfx.ogg"], volume: 0.4, loop: true },
-      mcdomusicSFX: { src: ["./sfx/mcdomusicsfx.ogg"], volume: 0.3, loop: true },
-      
-      // Effect sounds
-      magicSFX: { src: ["./sfx/magicsfx.ogg"], volume: 0.5 },
-      jump2SFX: { src: ["./sfx/jump2sfx.ogg"], volume: 0.8 },
-      phoneSFX: { src: ["./sfx/phonesfx.ogg"], volume: 0.6 },
-      flapSFX: { src: ["./sfx/flapsfx.ogg"], volume: 0.8 },
-      moneySFX: { src: ["./sfx/cashsfx.ogg"], volume: 1.1 },
-      bellSFX: { src: ["./sfx/bellsfx.ogg"], volume: 0.7 },
-      chimeSFX: { src: ["./sfx/chimesfx.ogg"], volume: 0.7 },
-      tapeSFX: { src: ["./sfx/tapesfx.ogg"], volume: 1.2 },
-      
-      // Ambient sounds
-      vr1SFX: { src: ["./sfx/vr1.ogg"], volume: 0.2 },
-      vr2SFX: { src: ["./sfx/vr2.ogg"], volume: 0.6 },
-      vr3SFX: { src: ["./sfx/vr3.ogg"], volume: 0.4 },
-      machineSFX: { src: ["./sfx/machinesfx.ogg"], volume: 0.5 },
-      wolfSFX: { src: ["./sfx/wolfsfx.ogg"], volume: 0.7 },
-      switchSFX: { src: ["./sfx/switchsfx.ogg"], volume: 0.5 },
-      flipSFX: { src: ["./sfx/flipsfx.ogg"], volume: 0.5 },
-      electricSFX: { src: ["./sfx/electricsfx.ogg"], volume: 0.8 },
-      errorSFX: { src: ["./sfx/errorsfx.ogg"], volume: 0.8 },
-      
-      // Remaining sounds (load on demand)
-      duckSFX: { src: ["./sfx/ducksfx.ogg"], volume: 0.4 },
-      garageSFX: { src: ["./sfx/garagesfx.ogg"], volume: 0.7 },
-      bikeSFX: { src: ["./sfx/bikesfx.ogg"], volume: 0.4, loop: true },
-      closeSFX: { src: ["./sfx/closesfx.ogg"], volume: 0.2 },
-      winSFX: { src: ["./sfx/winsfx.ogg"], volume: 0.2 },
-      bushSFX: { src: ["./sfx/bushsfx.ogg"], volume: 0.4 },
-      bikebellSFX: { src: ["./sfx/bikebellsfx.ogg"], volume: 0.4 },
-      timeSFX: { src: ["./sfx/timesfx.ogg"], volume: 0.9 }
-    };
-    
-    this.soundFormat = this.detectOptimalAudioFormat();
-  }
-  
-  // Initialize the sound manager with essential sounds first
-  init() {
-    // Load essential sounds immediately
-    this.loadSoundGroup('essential');
-    
-    // Load other groups in sequence to avoid memory spikes
-    setTimeout(() => this.loadSoundGroup('environment'), 3000);
-    setTimeout(() => this.loadSoundGroup('music'), 6000);
-    setTimeout(() => this.loadSoundGroup('effects'), 9000);
-    setTimeout(() => this.loadSoundGroup('ambient'), 12000);
-    
-    // Set up audio processing
-    this.setupAudioProcessing();
-    
-    // Set up garbage collection for unused sounds
-    setInterval(() => this.cleanupUnusedSounds(), 60000); // Check every minute
-  }
-  
-  // Load a group of sounds
-  loadSoundGroup(groupName) {
-    if (!this.soundGroups[groupName] || this.loaded[groupName]) return;
-    
-    this.soundGroups[groupName].forEach(soundId => {
-      if (!this.sounds[soundId]) {
-        const def = this.soundDefinitions[soundId];
-        if (!def) return;
-        
-        // Use original file paths since we don't have format conversion
-        const settings = {
-          src: def.src,
-          volume: def.volume || 0.5,
-          preload: true,
-          loop: def.loop || false,
-        };
-        
-        // Create the Howl object
-        this.sounds[soundId] = new Howl(settings);
-      }
-    });
-    
-    this.loaded[groupName] = true;
-  }
-  
-  // Detect best audio format for browser
-  detectOptimalAudioFormat() {
-    // For now, stick with .ogg since that's what we have
-    return 'ogg';
-  }
-  
-  // Set up audio processing (compression, etc.)
-  setupAudioProcessing() {
-    try {
-      const audioContext = Howler.ctx;
-      
-      if (audioContext) {
-        // Create compressor to prevent sound clipping
-        const compressor = audioContext.createDynamicsCompressor();
-        compressor.threshold.setValueAtTime(-24, audioContext.currentTime);
-        compressor.knee.setValueAtTime(30, audioContext.currentTime);
-        compressor.ratio.setValueAtTime(12, audioContext.currentTime);
-        compressor.attack.setValueAtTime(0.003, audioContext.currentTime);
-        compressor.release.setValueAtTime(0.25, audioContext.currentTime);
-        
-        // Connect to audio output
-        compressor.connect(audioContext.destination);
-        
-        // Connect Howler to compressor
-        const gainNode = Howler.masterGain;
-        gainNode.disconnect();
-        gainNode.connect(compressor);
-        
-      }
-    } catch (e) {
-      console.warn('Advanced audio processing unavailable:', e);
-    }
-  }
-  
-  // Lazy-load a sound when needed
-  loadSound(soundId) {
-    if (this.sounds[soundId]) return Promise.resolve(this.sounds[soundId]);
-    
-    return new Promise((resolve, reject) => {
-      const def = this.soundDefinitions[soundId];
-      if (!def) {
-        reject(`Sound definition not found: ${soundId}`);
-        return;
-      }
-      
-      // Create new sound
-      this.sounds[soundId] = new Howl({
-        src: def.src,
-        volume: def.volume || 0.5,
-        preload: true,
-        loop: def.loop || false,
-        onload: () => resolve(this.sounds[soundId]),
-        onloaderror: (id, error) => reject(error)
-      });
-    });
-  }
-  
-  // Play a sound with smart management
-  play(soundId, options = {}) {
-    if (this.isMuted) return null;
-    
-    // Get or load the sound
-    const playSound = () => {
-      const sound = this.sounds[soundId];
-      if (!sound) return null;
-      
-      // Play the sound and track it
-      const id = sound.play();
-      if (options.volume !== undefined) {
-        sound.volume(options.volume, id);
-      }
-      
-      this.activeSounds.add(id);
-      
-      // Remove from active sounds when finished
-      sound.once('end', () => {
-        this.activeSounds.delete(id);
-      }, id);
-      
-      return id;
-    };
-    
-    // If sound is already loaded, play it
-    if (this.sounds[soundId]) {
-      return playSound();
-    }
-    
-    // Otherwise load it first
-    this.loadSound(soundId)
-      .then(() => playSound())
-      
-    return null;
-  }
-  
-  // Play sound with volume fade
-  playWithFade(soundId, options = {}) {
-    const { fadeIn = 1000, maxVolume = 0.1 } = options;
-    
-    if (this.isMuted) return null;
-    
-    // Start with zero volume and fade in
-    const playOptions = { ...options, volume: 0 };
-    const id = this.play(soundId, playOptions);
-    
-    if (id !== null) {
-      const sound = this.sounds[soundId];
-      if (sound) {
-        sound.fade(0, maxVolume, fadeIn, id);
-      }
-    }
-    
-    return id;
-  }
-  
-  // Stop a sound
-  stop(soundId) {
-    if (this.sounds[soundId]) {
-      this.sounds[soundId].stop();
-    }
-  }
-  
-  // Clean up unused sounds
-  cleanupUnusedSounds() {
-    Object.keys(this.sounds).forEach(soundId => {
-      const sound = this.sounds[soundId];
-      if (!sound.playing() && !sound._loop) {
-        // Only clean up non-looping sounds that aren't playing
-        // and aren't in the essential group
-        if (!this.soundGroups.essential.includes(soundId)) {
-          sound.unload();
-          delete this.sounds[soundId];
-        }
-      }
-    });
-  }
-  
-  // Set master volume
-  setMasterVolume(volume) {
-    Howler.volume(volume);
-  }
-  
-  // Get access to raw sound object for advanced operations
-  getSound(soundId) {
-    return this.sounds[soundId];
-  }
-}
+// Import modular components
+import { soundManager as importedSoundManager, sounds as importedSounds } from './js/SoundManager.js';
+import { UIManager } from './js/UIManager.js';
+import { AnimationManager } from './js/AnimationManager.js';
+import { LightManager } from './js/LightManager.js';
+import { InputManager } from './js/InputManager.js';
+import { GameLogic } from './js/GameLogic.js';
+import { CameraController } from './js/CameraController.js';
+import { PlayerMovement } from './js/PlayerMovement.js';
+import { BikePhysics } from './js/BikePhysics.js';
 
-// Initialize the sound manager
-const soundManager = new SoundManager();
+// Use imported sound manager
+const soundManager = importedSoundManager;
+const sounds = importedSounds;
 
-// Legacy compatibility - create sounds object that proxies to soundManager
-const sounds = new Proxy({}, {
-  get(target, prop) {
-    return soundManager.getSound(prop);
-  }
-});
+// Initialize UI manager (animationManager will be initialized after scene is created)
+const uiManager = new UIManager(soundManager);
+let animationManager = null; // Will be initialized after scene is created
+const lightManager = new LightManager(THREE);
+const inputManager = new InputManager();
+const gameLogic = new GameLogic(THREE);
+const cameraController = new CameraController(THREE);
+const playerMovement = new PlayerMovement(THREE);
+const bikePhysics = new BikePhysics(THREE);
+
 // Global variables
 let isEfren = false;
 let isFrancine = false;
@@ -319,6 +64,13 @@ function setMasterVolume(volume) {
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const scene = new THREE.Scene();
+
+// Initialize AnimationManager now that scene exists
+animationManager = new AnimationManager(scene, soundManager);
+
+// Initialize LightManager with scene reference
+lightManager.setScene(scene);
+
 const canvas = document.getElementById('experience-canvas');
 const sizes = {
     width: window.innerWidth,
@@ -348,33 +100,25 @@ let aw = "d";
 let ds = "a";
 let wd = "s";
 let sa = "w";
+
+// Camera flip functions - delegate to CameraController and sync local vars
 function cameraFlip() {
-    cx = -30;
-    cy = 56.5;
-    cz = -30;
-    cameraOffset.set(cx, cy, cz);
-    aw = "w";
-    ds = "s";
-    wd = "d";
-    sa = "a";
-    camflip = true;
-    if (!soundManager.isMuted) {
-        playSound("flipSFX");
-    }
+    cameraController.cameraFlip();
+    // Sync local vars from controller
+    const state = cameraController.getState();
+    const keys = cameraController.getKeyMappings();
+    camflip = state.camflip;
+    cx = state.cx; cy = state.cy; cz = state.cz;
+    aw = keys.aw; ds = keys.ds; wd = keys.wd; sa = keys.sa;
 }
 function cameraFlip2() {
-    cx = -30;
-    cy = 56.5;
-    cz = 30;
-    cameraOffset.set(cx, cy, cz);
-    aw = "d";
-    ds = "a";
-    wd = "s";
-    sa = "w";
-    camflip = false;
-    if (!soundManager.isMuted) {
-        playSound("flipSFX");
-    }
+    cameraController.cameraFlip2();
+    // Sync local vars from controller
+    const state = cameraController.getState();
+    const keys = cameraController.getKeyMappings();
+    camflip = state.camflip;
+    cx = state.cx; cy = state.cy; cz = state.cz;
+    aw = keys.aw; ds = keys.ds; wd = keys.wd; sa = keys.sa;
 }
 let playerVelocity = new THREE.Vector3(0, 0, 0);
 let playerOnFloor = false;
@@ -396,248 +140,114 @@ camera.position.set(cx, cy, cz);
 const cameraOffset = new THREE.Vector3(cx, cy, cz);
 camera.zoom = defaultZoom;
 camera.updateProjectionMatrix();
-const renderer = new THREE.WebGLRenderer({canvas: canvas, antialias: true});
+const renderer = new THREE.WebGLRenderer({
+    canvas: canvas, 
+    antialias: true,
+    powerPreference: 'high-performance',
+    stencil: false,  // Disable if not needed
+    depth: true
+});
 renderer.setSize(sizes.width, sizes.height);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 0.7));
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.BasicShadowMap;  // Faster than PCFSoftShadowMap
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;  // Manual shadow update for performance
 renderer.toneMapping = THREE.ReinhardToneMapping;
 renderer.toneMappingExposure = 8.0;
-const modalContent = {
-    "note": {
-        title: "Mixue",
-        theme: "default",
-        content:"We'd always pass, just walk on by,\n" +
-                "With \"next time\" said and hopeful sigh.\n" +
-                "But time would slip, the day would end,\n" +
-                "No Ice Cream date, just plans we'd send.\n\n" +
-                "So when we finally went, I felt light,\n" +
-                "A simple stop, but it felt right.\n" +
-                "We sat, we laughed, forgot the stress,\n" +
-                "A quiet break, a sweet recess.\n\n" +
-                "Some \"us\" time too, with stolen glance,\n" +
-                "And silly smiles when there's a chance\n" +
-                "Hoping no one saw our fun,\n" +
-                "But even if, no harm was done.\n\n" +
-                "A moment small, but filled with grace,\n" +
-                "Just you and me, in this tiny place.\n\n"
-    },
-    "note_two": {
-        title: "Chatime",
-        theme: "purple-theme",
-        content: "We slipped from duties, broke away for a while,\n" +
-                "Just to steal a moment, just to share a smile.\n" +
-                "And then soft, shy, and sweet on the cheek \n" +
-                "A kiss bloomed from a joke we used to speak.\n\n" +
-                "I never thought it would come to be,\n" +
-                "Yet there it was, a spark set free.\n" +
-                "Butterflies fluttered, my heart skipped a beat,\n" +
-                "In that small touch, the moment was complete.\n\n" +
-                "So no, it's not the date I'll keep\n" +
-                "It's the memory of you, running deep.\n" +
-                "A late Valentine, yet nothing missed\n" +
-                "For love began with that cheek kissed twist.\n\n"
-    },
-    "note_three": {
-        title: "McDonald's",
-        theme: "yellow-theme",
-        content: "I’m not so good with fancy lines, \n" +
-                "Or writing poems filled with signs. \n" +
-                "But I can code, create, and play, \n" +
-                "So I built our story in my own way. \n\n" +
-                "You said you want our story kept \n" +
-                "The times we laughed, the nights we slept. \n" +
-                "The hugs, the talks, the little things, \n" +
-                "The joy and calm your presence brings. \n\n" +
-                "So I built a world that we can see, \n" +
-                "A game that holds our history. \n" +
-                "With days and nights, with rain and sun, \n" +
-                "All the times we've shared as one. \n\n" +
-                "You can tap and walk around, \n" +
-                "Hear our songs, and see the ground \n" +
-                "Where we once stood, where we first met \n" +
-                "A place that says, I won’t forget. \n\n" +
-                "It’s more than play, it’s more than fun, \n" +
-                "It shows you that you’re still the one. \n" +
-                "Now and later, far or near, \n" +
-                "Our love will always live right here."
-    }
-};
-const subtitles = {
-    "subtitle_city": {
-    text: "Franzen city",
-    },
-    "subtitle_mixue": {
-        text: "Mixue/Lipa",
-    },
-    "subtitle_chatime": {
-        text: "Chatime/Lipa",
-    },
-    "subtitle_mcdo": {
-        text: "McDonald's/Lipa",
-    },
-    "subtitle_Compark": {
-        text: "COMING SOON!",
-    },
-    "subtitle_tape": {
-        text: "♪  Love me not  -  Ravyn Lenae  ♪",
-    },
-    "subtitle_tape_two": {
-        text: "♪  A New Kind of Love  -  Frou Frou  ♪",
-    },
-    "subtitle_tape_three": {
-        text: "♪  Bad  -  Wave to earth  ♪",
-    },
-    "subtitle_test": {
-        text: "The mesh is clickable!",
-    },
-    "subtitle_secretfound": {
-        text: "CONGRATULATIONS! You found all the secrets!",
-    },
-    "subtitle_Guest": {
-        text: "you don't have access to this feature",
-    }
-};
-const phoneContent = {
-    "Phone_one": {
-        title: "Mixue",
-        date: "April 30, 2025 / Mixue, Lipa",
-        photos: [
-            { src: "./media/mixue/mixue2.webp", fullsize: "./media/mixue/mixue2.webp" },
-            { src: "./media/mixue/mixue2.1.webp", fullsize: "./media/mixue/mixue2.1.webp" },
-            { src: "./media/mixue/mixue2.2.webp", fullsize: "./media/mixue/mixue2.2.webp" },
-            { src: "./media/mixue/mixue2.3.webp", fullsize: "./media/mixue/mixue2.3.webp" }
-        ]
-    },
-    "Phone_two": {
-        title: "Mixue 2",
-        date: "May 14, 2025 / Mixue, Lipa",
-        photos: [
-            { src: "./media/mixue/mixue1.webp", fullsize: "./media/mixue/mixue1.webp" },
-            { src: "./media/mixue/mixue1.1.webp", fullsize: "./media/mixue/mixue1.1.webp" },
-            { src: "./media/mixue/mixue1.2.webp", fullsize: "./media/mixue/mixue1.2.webp" },
-            { src: "./media/mixue/mixue1.3.webp", fullsize: "./media/mixue/mixue1.3.webp" }
-        ]
-    },
-    "Phone_three": {
-        title: "Chatime",
-        date: "February 15, 2025 / Chatime, Lipa",
-        photos: [
-            { src: "./media/chatime/chatime1.webp", fullsize: "./media/chatime/chatime1.webp" },
-            { src: "./media/chatime/chatime1.1.webp", fullsize: "./media/chatime/chatime1.1.webp" },
-            { src: "./media/chatime/chatime1.2.webp", fullsize: "./media/chatime/chatime1.2.webp" },
-            { src: "./media/chatime/chatime1.3.webp", fullsize: "./media/chatime/chatime1.3.webp" }
-        ]
-    },
-    "Phone_four": {
-        title: "Mcdonalds",
-        date: "February 9, 2025 / Mcdonalds, Lipa",
-        photos: [
-            { src: "./media/mcdo/mcdo1.jpg", fullsize: "./media/mcdo/mcdo1.jpg" },
-            { src: "./media/mcdo/mcdo1.1.jpg", fullsize: "./media/mcdo/mcdo1.1.jpg" },
-            { src: "./media/mcdo/mcdo1.2.jpg", fullsize: "./media/mcdo/mcdo1.2.jpg" },
-            { src: "./media/mcdo/mcdo1.3.jpg", fullsize: "./media/mcdo/mcdo1.3.jpg" }
-        ]
-    }
-};
-const subtitleElement = document.querySelector('.subtitle');
-const modal = document.querySelector('.modal');
-const modalTitle = document.querySelector('.modal-title');
-const modalNoteContent = document.querySelector('.modal-note');
-const modalExitButton = document.querySelector('.modal-exit-button');
-const phone = document.querySelector('.phone');
-const phoneTitle = document.querySelector('.album-title');
-const phoneDate = document.querySelector('.album-date');
-const phoneCovers = document.querySelector('.album-covers');
-const phoneExitButton = document.querySelector('.phone-exit-button');
-const phoneBgOverlay = document.querySelector('.phone-bg-overlay');
-const photoViewer = document.querySelector('.photo-viewer');
-const fullPhoto = document.querySelector('.full-photo');
-const photoCloseButton = document.querySelector('.photo-close-button');
-const albumCovers = document.querySelectorAll('.album-cover');
-albumCovers.forEach(cover => {
-    cover.addEventListener('click', () => {
-        const fullSizeSrc = cover.getAttribute('data-fullsize');
-        fullPhoto.src = fullSizeSrc;
-        photoViewer.classList.remove('hidden');
-        photoViewer.classList.add('show');
-        if (!soundManager.isMuted) {
-            playSound("clickSFX");
-        }
-    });
+renderer.info.autoReset = false;  // Manual reset for debugging
+
+// Initialize GameLogic with scene objects
+gameLogic.init(scene, camera, character, playerCollider, colliderOctree);
+gameLogic.setCallbacks({
+  onCameraFlip: () => cameraFlip(),
+  onCameraFlip2: () => cameraFlip2(),
+  onGOcity: () => GOcity(),
+  onAddSqueezeAnimation: () => addSqueezeAnimation(),
+  onPlaySound: (id) => playSound(id),
+  onStopSound: (id) => stopSound(id),
+  onShowSubtitle: (id) => showSubtitle(id),
+  onHideSubtitle: () => hideSubtitle(),
+  soundManager: soundManager
 });
-photoCloseButton.addEventListener('click', () => {
-    photoViewer.classList.remove('show');
-    photoViewer.classList.add('hidden');
-    if (!soundManager.isMuted) {
-        playSound("clickSFX");
-    }
+
+// Initialize CameraController
+cameraController.init(camera, cameraOffset);
+cameraController.setCallbacks({ soundManager, playSound });
+
+// Initialize PlayerMovement
+playerMovement.init(scene, character, playerCollider, colliderOctree);
+playerMovement.setCallbacks({
+  onCameraFlip: () => cameraFlip(),
+  onCameraFlip2: () => cameraFlip2(),
+  onGOcity: () => GOcity(),
+  onAddSqueezeAnimation: () => addSqueezeAnimation(),
+  onPlaySound: (id) => playSound(id),
+  soundManager: soundManager
 });
-photoViewer.addEventListener('click', (e) => {
-    if (e.target === photoViewer) {
-        photoViewer.classList.remove('show');
-        photoViewer.classList.add('hidden');
-        if (!soundManager.isMuted) {
-            playSound("clickSFX");
-        }
-    }
+
+// Initialize BikePhysics
+bikePhysics.init(scene, null, null); // bike meshes set after model loads
+bikePhysics.setCallbacks({
+  onPlaySound: (id) => playSound(id),
+  onStopSound: (id) => stopSound(id),
+  soundManager: soundManager
 });
-function showModal(id){
-    modalBgOverlay.classList.remove("hidden");
-    const content = modalContent[id];
-    if (content) {
-        modal.classList.remove('purple-theme', 'yellow-theme');
-        if (content.theme && content.theme !== 'default') {
-            modal.classList.add(content.theme);
-        }
-        modalTitle.textContent = content.title;
-        modalNoteContent.innerHTML = content.content.replace(/\n/g, '<br>');
-        modal.classList.toggle('hidden');
-    }
+
+// UI data, DOM references, and event listeners are now managed by UIManager.js
+
+// Wrapper functions that delegate to UIManager
+function showModal(id) {
+    uiManager.showModal(id);
 }
+
 function hideModal() {
-    modalBgOverlay.classList.add("hidden");
-    modal.classList.toggle('hidden');
-    modal.classList.remove('purple-theme', 'yellow-theme');
-    if (!soundManager.isMuted) {
-        playSound("paperSFX");
-    }
-    isCharacterReady = true;
+    uiManager.hideModal();
 }
+
 function showPhone(phoneId) {
-    const content = phoneContent[phoneId];
-    if (content) {
-        phoneTitle.textContent = content.title;
-        phoneDate.textContent = content.date;
-        phoneCovers.innerHTML = '';
-        content.photos.forEach((photo, index) => {
-            const img = document.createElement('img');
-            img.src = photo.src;
-            img.alt = `Photo ${index + 1}`;
-            img.className = 'album-cover';
-            img.setAttribute('data-fullsize', photo.fullsize);
-            img.addEventListener('click', () => {
-                fullPhoto.src = photo.fullsize;
-                photoViewer.classList.remove('hidden');
-                photoViewer.classList.add('show');
-                if (!soundManager.isMuted) {
-                    playSound("clickSFX");
-                }
-            });
-            phoneCovers.appendChild(img);
-        });
-        phoneBgOverlay.classList.remove('hidden');
-        phone.classList.add('show');
-    }
+    uiManager.showPhone(phoneId);
 }
+
 function hidePhone() {
-    phoneBgOverlay.classList.add('hidden');
-    phone.classList.remove('show');
-    if (!soundManager.isMuted) {
-        playSound("phoneSFX");
-    }
-    isCharacterReady = true;
+    uiManager.hidePhone();
+    setIsCharacterReady(true);
 }
+
+function showSubtitle(subtitleId) {
+    uiManager.showSubtitle(subtitleId);
+}
+
+function hideSubtitle() {
+    uiManager.hideSubtitle();
+}
+
+// What's New popup
+const whatsNewOverlay = document.getElementById('whats-new-overlay');
+const whatsNewPanel = document.getElementById('whats-new-panel');
+const whatsNewCloseBtn = document.getElementById('whats-new-close');
+
+function showWhatsNew() {
+    whatsNewOverlay.classList.remove('hidden');
+    whatsNewPanel.classList.remove('hidden');
+    resetAllKeys(); // Stop movement when popup opens
+}
+
+function hideWhatsNew() {
+    whatsNewOverlay.classList.add('hidden');
+    whatsNewPanel.classList.add('hidden');
+    // Show subtitle after closing What's New
+    showSubtitle("subtitle_city");
+    setTimeout(() => {
+        hideSubtitle();
+    }, 3000);
+    if (!soundManager.isMuted) {
+        playSound("magicSFX");
+    }
+}
+
+whatsNewCloseBtn.addEventListener('click', hideWhatsNew);
+whatsNewOverlay.addEventListener('click', hideWhatsNew);
+
 let intersectObjects = [];
 let intersectObject = "";
 const intersectNames = [
@@ -699,204 +309,101 @@ const lightObjects3 = [
   "light6",
   "light7",
 ];
-const originalMaterials = {};
-const originalMaterials2 = {};
-const originalMaterials3 = {};
-function storeOriginalMaterials() {
-    lightObjects.forEach(lightName => {
-        const lightMesh = scene.getObjectByName(lightName);
-        if (lightMesh && lightMesh.material) {
-            if (Array.isArray(lightMesh.material)) {
-                originalMaterials[lightName] = lightMesh.material.map(mat => ({
-                    color: mat.color.clone(),
-                    emissive: mat.emissive ? mat.emissive.clone() : new THREE.Color(0x000000),
-                    emissiveIntensity: mat.emissiveIntensity || 0
-                }));
-            } else {
-                originalMaterials[lightName] = {
-                    color: lightMesh.material.color.clone(),
-                    emissive: lightMesh.material.emissive ? lightMesh.material.emissive.clone() : new THREE.Color(0x000000),
-                    emissiveIntensity: lightMesh.material.emissiveIntensity || 0
-                };
-            }
-        }
-    });
-}
-function storeOriginalMaterials2Enhanced() {
-  lightObjects2.forEach(lightName => {
-    const obj = scene.getObjectByName(lightName);
-    if (obj) {
-      storeObjectMaterials(obj, lightName);
-      obj.traverse(child => {
-        if (child !== obj && child.material) {
-          storeObjectMaterials(child, child.name || `${lightName}_child`);
-        }
-      });
-    } else {
-    }
-  });
-}
-  function storeObjectMaterials(object, storageKey) {
-    if (object.material) {
-      if (Array.isArray(object.material)) {
-        originalMaterials2[storageKey] = object.material.map(mat => ({
-          color: mat.color.clone(),
-          emissive: mat.emissive ? mat.emissive.clone() : new THREE.Color(0x000000),
-          emissiveIntensity: mat.emissiveIntensity || 0,
-          map: mat.map,
-          transparent: mat.transparent,
-          opacity: mat.opacity
-        }));
-      } else {
-        originalMaterials2[storageKey] = {
-          color: object.material.color.clone(),
-          emissive: object.material.emissive ? object.material.emissive.clone() : new THREE.Color(0x000000),
-          emissiveIntensity: object.material.emissiveIntensity || 0,
-          map: object.material.map,
-          transparent: object.material.transparent,
-          opacity: object.material.opacity
-        };
-      }
-    }
-  }
-function storeOriginalMaterials3Enhanced() {
-  lightObjects3.forEach(lightName => {
-    const obj = scene.getObjectByName(lightName);
-    if (obj) {
-      storeObjectMaterials3(obj, lightName);
-      obj.traverse(child => {
-        if (child !== obj && child.material) {
-          storeObjectMaterials3(child, child.name || `${lightName}_child`);
-        }
-      });
-    } else {
-    }
-  });
-}
-  function storeObjectMaterials3(object, storageKey) {
-    if (object.material) {
-      if (Array.isArray(object.material)) {
-        originalMaterials3[storageKey] = object.material.map(mat => ({
-          color: mat.color.clone(),
-          emissive: mat.emissive ? mat.emissive.clone() : new THREE.Color(0x000000),
-          emissiveIntensity: mat.emissiveIntensity || 0,
-          map: mat.map,
-          transparent: mat.transparent,
-          opacity: mat.opacity
-        }));
-      } else {
-        originalMaterials3[storageKey] = {
-          color: object.material.color.clone(),
-          emissive: object.material.emissive ? object.material.emissive.clone() : new THREE.Color(0x000000),
-          emissiveIntensity: object.material.emissiveIntensity || 0,
-          map: object.material.map,
-          transparent: object.material.transparent,
-          opacity: object.material.opacity
-        };
-      }
-    }
-  }
-function forceLightObjectsRestore() {
-  lightObjects2.forEach(lightName => {
-    const obj = scene.getObjectByName(lightName);
-    if (obj) {
-      restoreObjectMaterials(obj, lightName);
-      obj.traverse(child => {
-        if (child !== obj && child.material) {
-          restoreObjectMaterials(child, child.name || `${lightName}_child`);
-        }
-      });
-    }
-  });
-} 
-function forceLightObjectsRestore3() {
-  lightObjects3.forEach(lightName => {
-    const obj = scene.getObjectByName(lightName);
-    if (obj) {
-      restoreObjectMaterials3(obj, lightName);
-      obj.traverse(child => {
-        if (child !== obj && child.material) {
-          restoreObjectMaterials3(child, child.name || `${lightName}_child`);
-        }
-      });
-    }
-  });
-}
-function restoreObjectMaterials(object, storageKey) {
-  const originalMat = originalMaterials2[storageKey];
-  if (originalMat && object.material) {
-    if (Array.isArray(object.material)) {
-      object.material.forEach((mat, index) => {
-        if (originalMat[index]) {
-          mat.color.copy(originalMat[index].color);
-          if (mat.emissive && originalMat[index].emissive) {
-            mat.emissive.copy(originalMat[index].emissive);
-          }
-          mat.emissiveIntensity = originalMat[index].emissiveIntensity;
-          mat.map = originalMat[index].map;
-          mat.transparent = originalMat[index].transparent;
-          mat.opacity = originalMat[index].opacity;
-          mat.needsUpdate = true;
-        }
-      });
-    } else {
-      object.material.color.copy(originalMat.color);
-      if (object.material.emissive && originalMat.emissive) {
-        object.material.emissive.copy(originalMat.emissive);
-      }
-      object.material.emissiveIntensity = originalMat.emissiveIntensity;
-      object.material.map = originalMat.map;
-      object.material.transparent = originalMat.transparent;
-      object.material.opacity = originalMat.opacity;
-      object.material.needsUpdate = true;
-    }
-    }
-  } 
-function restoreObjectMaterials3(object, storageKey) {
-    const originalMat = originalMaterials3[storageKey];
-    if (originalMat && object.material) {
-        if (Array.isArray(object.material)) {
-            object.material.forEach((mat, index) => {
-                if (originalMat[index]) {
-                    mat.color.copy(originalMat[index].color);
-                    if (mat.emissive && originalMat[index].emissive) {
-                        mat.emissive.copy(originalMat[index].emissive);
-                    }
-                    mat.emissiveIntensity = originalMat[index].emissiveIntensity;
-                    mat.map = originalMat[index].map;
-                    mat.transparent = originalMat[index].transparent;
-                    mat.opacity = originalMat[index].opacity;
-                    mat.needsUpdate = true;
-                }
-            });
-        } else {
-            object.material.color.copy(originalMat.color);
-            if (object.material.emissive && originalMat.emissive) {
-                object.material.emissive.copy(originalMat.emissive);
-            }
-            object.material.emissiveIntensity = originalMat.emissiveIntensity;
-            object.material.map = originalMat.map;
-            object.material.transparent = originalMat.transparent;
-            object.material.opacity = originalMat.opacity;
-            object.material.needsUpdate = true;
-        }
-    }
-  }
+
+// Pass light objects to LightManager
+lightManager.setLightObjects(lightObjects, lightObjects2, lightObjects3);
 const modalBgOverlay = document.querySelector('.modal-bg-overlay');
 const loadingScreen = document.getElementById("loadingScreen");
 const loadingText = document.querySelector(".loading-text");
 const enterButton = document.querySelector(".enter-button");
 const instructions = document.querySelector(".instructions");
+const loadingBar = document.getElementById("loadingBar");
+const loadingDetails = document.getElementById("loadingDetails");
+const loadingPercent = document.getElementById("loadingPercent");
+const loadingContent = document.querySelector(".loading-content");
+
+// Renderer warm-up: pre-compile shaders to prevent first-frame lag
+let isRendererWarmedUp = false;
+function warmUpRenderer() {
+    if (isRendererWarmedUp) return Promise.resolve();
+    
+    // Update loading details
+    if (loadingDetails) loadingDetails.textContent = "Warming up GPU...";
+    
+    return new Promise((resolve) => {
+        // Force compile all shaders in the scene
+        renderer.compile(scene, camera);
+        
+        // Do multiple warm-up renders to initialize GPU state (minimal for fast startup)
+        const warmUpFrames = 3;
+        let frame = 0;
+        
+        function doWarmUpFrame() {
+            renderer.render(scene, camera);
+            frame++;
+            if (loadingDetails) {
+                loadingDetails.textContent = `Compiling shaders... (${frame}/${warmUpFrames})`;
+            }
+            if (frame < warmUpFrames) {
+                requestAnimationFrame(doWarmUpFrame);
+            } else {
+                // Force a garbage collection opportunity
+                renderer.info.reset();
+                isRendererWarmedUp = true;
+                if (loadingDetails) loadingDetails.textContent = "Ready!";
+                resolve();
+            }
+        }
+        
+        // Start warm-up renders
+        requestAnimationFrame(doWarmUpFrame);
+    });
+}
+
 const manager = new THREE.LoadingManager();
+
+// Track loading progress
+let loadProgress = 0;
+
+manager.onStart = function(url, itemsLoaded, itemsTotal) {
+    loadProgress = 0;
+    if (loadingBar) loadingBar.style.width = '0%';
+    if (loadingPercent) loadingPercent.textContent = '0%';
+    if (loadingDetails) loadingDetails.textContent = 'Starting...';
+};
+
+manager.onProgress = function(url, itemsLoaded, itemsTotal) {
+    // Calculate progress (ensure it's between 0-100)
+    loadProgress = Math.min(100, Math.round((itemsLoaded / itemsTotal) * 100));
+    
+    // Update both bar and percent together
+    if (loadingBar) loadingBar.style.width = loadProgress + '%';
+    if (loadingPercent) loadingPercent.textContent = loadProgress + '%';
+    
+    // Show what's being loaded (clean up the filename)
+    if (loadingDetails) {
+        let filename = url.split('/').pop();
+        filename = filename.split('?')[0];
+        if (filename.length > 35) {
+            filename = filename.substring(0, 32) + '...';
+        }
+        loadingDetails.textContent = 'Loading: ' + filename;
+    }
+};
+
 manager.onLoad = function () {
-  const t1 = gsap.timeline();
-  t1.to(loadingText, {
-    opacity: 0,
-    duration: 0,
-  });
-  t1.to(enterButton, {
-    opacity: 1,
-    duration: 0,
+  // Warm up the renderer after all assets are loaded
+  warmUpRenderer().then(() => {
+    const t1 = gsap.timeline();
+    // Hide loading content and show button
+    t1.to(loadingContent, {
+      opacity: 0,
+      duration: 0.3,
+    });
+    t1.to(enterButton, {
+      opacity: 1,
+      duration: 0.3,
+    });
   });
 };
 enterButton.style.opacity = "0";
@@ -941,10 +448,20 @@ function handleLogin() {
   }
 }
 function startCameraTransition() {
+  if (!character.instance) {
+    return;
+  }
+  
   const titleScreen = document.getElementById("titleScreen");
   const titleImageContainer = titleScreen.querySelector(".title-image-container");
   titleScreen.classList.remove("hidden");
   const defaultCameraPosition = new THREE.Vector3(cx, cy, cz);
+  
+  // Reduce rendering quality during title screen animation to prevent lag
+  const originalPixelRatio = renderer.getPixelRatio();
+  renderer.setPixelRatio(0.5);  // Reduce to 50% for smooth animation
+  shadowUpdateInterval = 10;  // Reduce shadow updates during animation
+  
   camera.position.set(
     character.instance.position.x,
     character.instance.position.y + 80,
@@ -990,15 +507,15 @@ function startCameraTransition() {
   }, 0);
   timeline.call(function() {
     titleScreen.classList.add("hidden");
-            gameStart = true;
-            showSubtitle("subtitle_city");
-            setTimeout(() => {
-                hideSubtitle();
-            }, 3000);
-            if (!soundManager.isMuted) {
-                playSound("magicSFX");
-            }
-        });
+    gameStart = true;
+    
+    // Restore rendering quality after title screen animation completes
+    renderer.setPixelRatio(originalPixelRatio);
+    shadowUpdateInterval = 2;  // Restore normal shadow update frequency
+    
+    // Show What's New popup
+    showWhatsNew();
+  });
 }
 function handleGuestLogin() {
   isEfren = false;
@@ -1024,7 +541,7 @@ function loginSuccess() {
             loginScreen.classList.add("hidden");
             loginScreen.remove();
             if (!soundManager.isMuted) {
-                playSound("ambientSFX");
+                playSound("ambientSFX", { loop: true });
             }
             turnOffMixueLights();
             turnOffChatimeLights();
@@ -1040,7 +557,6 @@ let characterDanceMesh = null;
 let thebikemesh = null;
 loader.load('franzencity(optimize).glb',
     function (glb) {
-        console.log('Model loaded successfully:', glb);
         scene.add(glb.scene);
         glb.scene.traverse((child) => {
             if (child.name === "pet_on_character") {
@@ -1063,7 +579,6 @@ loader.load('franzencity(optimize).glb',
       petOnCharacterDance = child;
       petOnCharacterDance.visible = false;
     }
-            setupIdleAnimations();
             if (child.name === "Character") { 
                 character.spawnPosition.copy(child.position);
                 character.instance = child;
@@ -1082,6 +597,15 @@ loader.load('franzencity(optimize).glb',
             if (child.name === "the_bike") {
                 thebikemesh = child;
                 thebikemesh.visible = true;
+                // Enable shadows for bike and all its children
+                thebikemesh.castShadow = true;
+                thebikemesh.receiveShadow = true;
+                thebikemesh.traverse((part) => {
+                    if (part.isMesh) {
+                        part.castShadow = true;
+                        part.receiveShadow = true;
+                    }
+                });
             }
             if (child.name === "Character_dance") {
                 characterDanceMesh = child;
@@ -1106,19 +630,66 @@ loader.load('franzencity(optimize).glb',
                 }
             }
             if (child.isMesh) {
-                child.castShadow = true;
-                child.receiveShadow = true;
+                // Selective shadow casting for performance
+                // Only important/visible objects cast shadows
+                const shadowCasters = ['Character', 'Character_sit', 'Character_dance', 'Character_bike', 
+                    'pet_on_character', 'the_bike', 'bike', 'frog', 'crow', 'dove', 'duck', 'panda', 'grimace',
+                    'building', 'tree', 'lamp', 'bench', 'table', 'chair', 'wheel'];
+                const noShadowObjects = ['ground', 'floor', 'road', 'grass', 'sky', 'water', 'decal', 
+                    'particle', 'light', 'helper', 'collider', 'trigger'];
+                
+                const nameLower = child.name.toLowerCase();
+                const parentNameLower = child.parent?.name?.toLowerCase() || '';
+                
+                // Check if object should cast shadows
+                const shouldCastShadow = shadowCasters.some(s => 
+                    nameLower.includes(s.toLowerCase()) || parentNameLower.includes(s.toLowerCase())
+                );
+                const shouldNotCastShadow = noShadowObjects.some(s => 
+                    nameLower.includes(s) || parentNameLower.includes(s)
+                );
+                
+                child.castShadow = shouldCastShadow && !shouldNotCastShadow;
+                child.receiveShadow = !shouldNotCastShadow;  // Most objects receive shadows
+                
+                // Frustum culling optimization
+                child.frustumCulled = true;
+                
                 if (child.parent && intersectNames.includes(child.parent.name)) {
                     child.userData.clickName = child.parent.name;
                     intersectObjects.push(child);
                 }
+                
+                // Pre-upload textures to GPU to prevent first-frame lag
+                if (child.material) {
+                    const materials = Array.isArray(child.material) ? child.material : [child.material];
+                    materials.forEach(mat => {
+                        if (mat.map) renderer.initTexture(mat.map);
+                        if (mat.normalMap) renderer.initTexture(mat.normalMap);
+                        if (mat.roughnessMap) renderer.initTexture(mat.roughnessMap);
+                        if (mat.metalnessMap) renderer.initTexture(mat.metalnessMap);
+                        if (mat.emissiveMap) renderer.initTexture(mat.emissiveMap);
+                        if (mat.aoMap) renderer.initTexture(mat.aoMap);
+                    });
+                }
             }
         });
+        
+        // START ANIMATION LOOP after assets are loaded (so scene is populated)
+        animate();
+        
+        // Store light materials quickly (no lag)
+        lightManager.storeOriginalMaterials(scene, lightObjects);
+        lightManager.storeOriginalMaterials2(scene, lightObjects2);
+        lightManager.storeOriginalMaterials3(scene, lightObjects3);
+        // Update BikePhysics with bike mesh references
+        bikePhysics.setBikeMesh(thebikemesh, CharacterOnBike);
+        
+        // DEFER idle animations until game is fully playable (2+ seconds)
+        // This prevents GSAP compilation lag on startup
         setTimeout(() => {
-            storeOriginalMaterials();
-            storeOriginalMaterials2Enhanced();
-            storeOriginalMaterials3Enhanced();
-        }, 100);
+            setupIdleAnimations();
+        }, 2000);
     }
 );
 let petOnCharacter = null;
@@ -1146,15 +717,16 @@ scene.traverse(child => {
 const sun = new THREE.DirectionalLight(0xffffff, 1.0);
 sun.castShadow = true;
 sun.position.set(-90, 100, 60);
-sun.shadow.mapSize.width = 512;
-sun.shadow.mapSize.height = 512;
-sun.shadow.camera.left = -200;
-sun.shadow.camera.right = 200;
-sun.shadow.camera.top = 100;
-sun.shadow.camera.bottom = -100;
-sun.shadow.camera.near = 0.1;
-sun.shadow.camera.far = 500;  
-sun.shadow.bias = -0.001;
+sun.shadow.mapSize.width = 1024;  // Increased for BasicShadowMap quality
+sun.shadow.mapSize.height = 1024;
+sun.shadow.camera.left = -150;    // Tighter bounds = better shadow resolution
+sun.shadow.camera.right = 150;
+sun.shadow.camera.top = 80;
+sun.shadow.camera.bottom = -80;
+sun.shadow.camera.near = 10;      // Increased near plane
+sun.shadow.camera.far = 300;      // Reduced far plane
+sun.shadow.bias = -0.0005;
+sun.shadow.normalBias = 0.02;     // Reduces shadow acne
 scene.add(sun);
 const light = new THREE.AmbientLight(0xffffff, 0.5);
 scene.add(light);
@@ -1166,7 +738,22 @@ ground.position.y = 12.5;
 ground.position.z = 0;
 ground.receiveShadow = false;
 scene.add(ground);
-let isCharacterReady = true;
+
+// isCharacterReady getter/setter that syncs with animationManager
+function getIsCharacterReady() {
+  return animationManager.isCharacterReady;
+}
+function setIsCharacterReady(val) {
+  animationManager.isCharacterReady = val;
+}
+
+function resetCharacterReady() {
+  animationManager.isCharacterReady = true;
+}
+
+// Expose to global scope for UIManager
+window.resetCharacterReady = resetCharacterReady;
+
 function HandleResize() {
     sizes.width = window.innerWidth;
     sizes.height = window.innerHeight;
@@ -1177,1040 +764,147 @@ function HandleResize() {
     camera.bottom = -50;
     camera.updateProjectionMatrix();
     renderer.setSize(sizes.width, sizes.height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // Don't change pixel ratio on resize - it's now controlled by shadow quality setting
+    // This prevents FPS drops when resizing the window
 }
+
+// Animation wrapper functions - delegate to AnimationManager
 function setupIdleAnimations() {
-  const objectNames = ["panda","mixue", "Character", "dove", "frog", "crow", "grimace", "duck", "Character_sit", "pet_on_character", "pet_on_character_sit", "Character_dance", "pet_on_character_dance", "Character_bike", "pet_on_character_bike"];
-  objectNames.forEach(name => {
-    const object = scene.getObjectByName(name);
-    if (object) {
-      const originalScale = {
-        x: object.scale.x,
-        y: object.scale.y,
-        z: object.scale.z
-      };
-      const duration = 1.2 + Math.random() * 0.6;
-      const objectTimeline = gsap.timeline({
-        repeat: -1,
-        yoyo: true,
-        onStart: () => {
-          object.scale.set(originalScale.x, originalScale.y, originalScale.z);
-        }
-      });
-      objectTimeline.to(object.scale, {
-        y: originalScale.y * 1.2,
-        x: originalScale.x * 0.95,
-        z: originalScale.z * 0.95,
-        duration: duration,
-        ease: "sine.inOut"
-      });
-    }
-  });
-  const pet = scene.getObjectByName("pet");
-  if (pet && petOnCharacter && petOnCharacter.visible === true) {
-    const originalScale = {
-      x: pet.scale.x,
-      y: pet.scale.y,
-      z: pet.scale.z
-    };
-    const duration = 1.2 + Math.random() * 0.6;
-    const petTimeline = gsap.timeline({
-      repeat: -1,
-      yoyo: true,
-      onStart: () => {
-        pet.scale.set(originalScale.x, originalScale.y, originalScale.z);
-      }
-    });
-    petTimeline.to(pet.scale, {
-      y: originalScale.y * 1.2,
-      x: originalScale.x * 0.95,
-      z: originalScale.z * 0.95,
-      duration: duration,
-      ease: "sine.inOut"
-    });
-  }
+  animationManager.setupIdleAnimations();
 }
+
 function jumpCharacter(meshID) {
-    const mesh = scene.getObjectByName(meshID);
-    const jumpDuration = 0.5;
-    const t1 = gsap.timeline();
-t1.to(mesh.position, {
-    y: mesh.position.y + 7,
-    duration: jumpDuration * 0.5,
-    ease: "power2.out",
-});
-t1.to(mesh.rotation, {
-    y: mesh.rotation.y + Math.PI * 2,
-    duration: jumpDuration * 1.5,
-    ease: "power2.inout",
-}, "<");
-t1.to(mesh.scale, {
-    y: 5.15,
-    duration: jumpDuration * 0.25,
-    ease: "power2.out",
-}, "<");
-t1.to(mesh.scale, {
-y: 2.4,
-    duration: jumpDuration * 0.45,
-    ease: "power2.in",
-}, jumpDuration * 0.25);
-t1.to(mesh.position, {
-    y: 12.8,
-    duration: jumpDuration * 0.5,
-    ease: "power2.in",
-}, "<");
+  animationManager.jumpCharacter(meshID);
 }
+
 function jumpCharacter2(meshID) {
-  if (!isCharacterReady) return;
-  const mesh = scene.getObjectByName(meshID);
-  const jumpDuration = 0.8;
-  const originalScale = {
-    x: mesh.scale.x,
-    y: mesh.scale.y,
-    z: mesh.scale.z
-  };
-  isCharacterReady = false;
-  const t1 = gsap.timeline();
-  t1.to(mesh.position, {
-    y: mesh.position.y * 1.1,
-    ease: "power2.out",
-  });
-  t1.to(mesh.scale, {
-    y: originalScale.y * 2.0,
-    x: originalScale.x * 0.8,
-    z: originalScale.z * 0.8,
-    duration: jumpDuration * 0.25,
-    ease: "power2.out",
-  }, "<");
-  t1.to(mesh.scale, {
-    y: originalScale.y,
-    x: originalScale.x,
-    z: originalScale.z,
-    duration: jumpDuration * 0.45,
-    ease: "power2.in",
-  }, jumpDuration * 0.25);
-  t1.to(mesh.position, {
-    y: mesh.position.y,
-    duration: jumpDuration * 0.40,
-    ease: "power2.in",
-  }, "<");
-  t1.to(mesh.scale, {
-    y: originalScale.y * 0.8,
-    x: originalScale.x * 1.3,
-    z: originalScale.z * 1.3,
-    duration: jumpDuration * 0.25,
-    ease: "power2.out",
-  }, jumpDuration * 0.60);
-  t1.to(mesh.scale, {
-    y: originalScale.y,
-    x: originalScale.x,
-    z: originalScale.z,
-    duration: jumpDuration * 0.25,
-    ease: "power2.inout",
-    onComplete: () => {
-      isCharacterReady = true;
-    }
-  }, jumpDuration * 0.85);
+  animationManager.jumpCharacter2(meshID);
 }
+
 function jumpCharacter3(meshID) {
-  if (!isCharacterReady) return;
-  const mesh = scene.getObjectByName(meshID);
-  const jumpDuration = 0.8;
-  const originalScale = {
-    x: mesh.scale.x,
-    y: mesh.scale.y,
-    z: mesh.scale.z
-  };
-  const originalPosition = {
-    x: mesh.position.x,
-    y: mesh.position.y,
-    z: mesh.position.z
-  };
-  const originalRotation = {
-    x: mesh.rotation.x,
-  };
-  isCharacterReady = false;
-  const t1 = gsap.timeline();
-  t1.to(mesh.scale, {
-    y: originalScale.y * 0.6,
-    x: originalScale.x * 1.2,
-    z: originalScale.z * 1.2,
-    duration: jumpDuration * 0.4,
-    ease: "power2.out",
-  });
-    t1.to(mesh.rotation, {
-    x: originalRotation.x - Math.PI * 0.1,
-    duration: jumpDuration * 0.3,
-    ease: "power2.out",
-  }, "<");
-  t1.to(mesh.position, {
-    y: originalPosition.y + 5,
-    duration: jumpDuration,
-    ease: "power2.out",
-  });
-  t1.to(mesh.rotation, {
-    x: originalRotation.x + Math.PI * 2,
-    duration: jumpDuration * 0.8,
-    ease: "power2.out",
-  }, jumpDuration * 0.50);
-  t1.to(mesh.position, {
-    y: originalPosition.y,
-    duration: jumpDuration * 0.3,
-    ease: "power2.in",
-  });
-  t1.to(mesh.scale, {
-    y: originalScale.y * 0.8,
-    x: originalScale.x * 1.3,
-    z: originalScale.z * 1.3,
-    duration: jumpDuration * 0.2,
-    ease: "power2.out",
-  });
-  t1.to(mesh.scale, {
-    y: originalScale.y,
-    x: originalScale.x,
-    z: originalScale.z,
-    duration: jumpDuration * 0.1,
-    ease: "power2.inout",
-    onComplete: () => {
-      isCharacterReady = true;
-    }
-  });
+  animationManager.jumpCharacter3(meshID);
 }
+
 function gocharacter(meshID) {
-const mesh = scene.getObjectByName(meshID);
-  const charac = scene.getObjectByName("Character");
-  const jumpDuration = 1.0;
-  const originalScale = {
-    x: mesh.scale.x,
-    y: mesh.scale.y,
-    z: mesh.scale.z
-  };
-  const t1 = gsap.timeline({
-    onUpdate: () => {
-      const direction = new THREE.Vector3();
-      direction.set(
-        charac.position.x - mesh.position.x, 
-        0,
-        charac.position.z - mesh.position.z
-      ).normalize();
-      const targetPosition = new THREE.Vector3();
-      targetPosition.copy(mesh.position).sub(direction);
-      targetPosition.y = mesh.position.y;
-      mesh.lookAt(targetPosition);
-    }
-  });
-  t1.to(mesh.position, {
-    y: mesh.position.y * 1.4,
-    x: mesh.position.x + (charac.position.x - mesh.position.x) * 0.5,
-    z: mesh.position.z + (charac.position.z - mesh.position.z) * 0.5,
-    ease: "power2.out",
-  });
-  t1.to(mesh.scale, {
-    y: originalScale.y * 2.0,
-    x: originalScale.x * 0.6,
-    z: originalScale.z * 0.6,
-    duration: jumpDuration * 0.25,
-    ease: "power2.out",
-  }, "<");
-  t1.to(mesh.scale, {
-    y: originalScale.y,
-    x: originalScale.x,
-    z: originalScale.z,
-    duration: jumpDuration * 0.45,
-    ease: "power2.in",
-  }, jumpDuration * 0.25);
-  t1.to(mesh.position, {
-    y: 22,
-    x: charac.position.x,
-    z: charac.position.z,
-    duration: jumpDuration * 0.40,
-    ease: "power2.in",
-  }, "<");
-  t1.to(mesh.scale, {
-    y: originalScale.y * 0.5,
-    x: originalScale.x * 1.6,
-    z: originalScale.z * 1.6,
-    duration: jumpDuration * 0.25,
-    ease: "power2.out",
-  }, jumpDuration * 0.60);
-  t1.to(mesh.scale, {
-    y: originalScale.y * 0,
-    x: originalScale.x * 0,
-    z: originalScale.z * 0,
-    duration: jumpDuration * 0.25,
-    ease: "power2.inout",
-  }, jumpDuration * 0.85);
+  animationManager.gocharacter(meshID);
 }
+
 function jumpCharacterHigh(meshID) {
-  const mesh = scene.getObjectByName(meshID);
-  const jumpDuration = 1.0;
-  const originalScale = {
-    x: mesh.scale.x,
-    y: mesh.scale.y,
-    z: mesh.scale.z
-  };
-  isCharacterReady = false;
-  const t1 = gsap.timeline();
-  t1.to(mesh.scale, {
-    y: originalScale.y * 2.0,
-    x: originalScale.x * 0.6,
-    z: originalScale.z * 0.6,
-    duration: jumpDuration * 0.75,
-    ease: "power2.inout",
-  }, "<");
-  t1.to(mesh.scale, {
-    y: originalScale.y * 0.5,
-    x: originalScale.x * 1.6,
-    z: originalScale.z * 1.6,
-    duration: jumpDuration * 0.25,
-    ease: "power2.inout",
-  }, jumpDuration * 0.75);
-  t1.to(mesh.scale, {
-    y: originalScale.y,
-    x: originalScale.x,
-    z: originalScale.z,
-    duration: jumpDuration * 0.25,
-    ease: "power2.inout",
-  }, jumpDuration * 1.00);
+  animationManager.jumpCharacterHigh(meshID);
 }
+
 function chaseCharacter() {
-  if (!isCharacterReady) return;
-  let delay = 0;
-  const delayIncrement = 1200;
-  isCharacterReady = false;
-  setTimeout(() => {
-    playSound("jumpSFX");
-    chase("frog");
-  }, delay);
-  delay += delayIncrement;
-  setTimeout(() => {
-    playSound("jumpSFX");
-    chase("frog");
-  }, delay);
-  delay += delayIncrement;
-  setTimeout(() => {
-    playSound("jumpSFX");
-    chase("frog");
-  }, delay);
-  delay += delayIncrement;
-  setTimeout(() => {
-    playSound("frogSFX");
-    jumpCharacterHigh("frog");
-  }, delay);
-  delay += delayIncrement;
-  setTimeout(() => {
-    playSound("frogSFX");
-    frogback("frog");
-    setTimeout(() => {
-      isCharacterReady = true;
-    }, 1000);
-  }, delay);
+  animationManager.chaseCharacter();
 }
+
 function frogback(meshID) {
-  const mesh = scene.getObjectByName(meshID);
-  const froghome = scene.getObjectByName("bush");
-  const jumpDuration = 1.0;
-  const originalScale = {
-    x: mesh.scale.x,
-    y: mesh.scale.y,
-    z: mesh.scale.z
-  };
-  const t1 = gsap.timeline({
-    onUpdate: () => {
-      const direction = new THREE.Vector3();
-      direction.subVectors(froghome.position, mesh.position).normalize();
-      const targetPosition = new THREE.Vector3();
-      targetPosition.copy(mesh.position).sub(direction);
-      targetPosition.y = mesh.position.y;
-      mesh.lookAt(targetPosition);
-    }
-  });
-  t1.to(mesh.position, {
-    y: mesh.position.y * 1.4,
-    x: mesh.position.x + (froghome.position.x - mesh.position.x) * 0.5,
-    z: mesh.position.z + (froghome.position.z - mesh.position.z) * 0.5,
-    ease: "power2.out",
-  });
-  t1.to(mesh.scale, {
-    y: originalScale.y * 2.0,
-    x: originalScale.x * 0.6,
-    z: originalScale.z * 0.6,
-    duration: jumpDuration * 0.25,
-    ease: "power2.out",
-  }, "<");
-  t1.to(mesh.scale, {
-    y: originalScale.y,
-    x: originalScale.x,
-    z: originalScale.z,
-    duration: jumpDuration * 0.45,
-    ease: "power2.in",
-  }, jumpDuration * 0.25);
-  t1.to(mesh.position, {
-    y: froghome.position.y,
-    x: froghome.position.x,
-    z: froghome.position.z,
-    duration: jumpDuration * 0.40,
-    ease: "power2.in",
-  }, "<");
-  t1.to(mesh.scale, {
-    y: originalScale.y * 0.5,
-    x: originalScale.x * 1.6,
-    z: originalScale.z * 1.6,
-    duration: jumpDuration * 0.25,
-    ease: "power2.out",
-  }, jumpDuration * 0.60);
-  t1.to(mesh.scale, {
-    y: originalScale.y,
-    x: originalScale.x,
-    z: originalScale.z,
-    duration: jumpDuration * 0.25,
-    ease: "power2.inout",
-  }, jumpDuration * 0.85);
+  animationManager.frogback(meshID);
 }
+
 function chase(meshID) {
-  const mesh = scene.getObjectByName(meshID);
-  const charac = scene.getObjectByName("Character");
-  const jumpDuration = 1.0;
-  const originalScale = {
-    x: mesh.scale.x,
-    y: mesh.scale.y,
-    z: mesh.scale.z
-  };
-  const t1 = gsap.timeline({
-    onUpdate: () => {
-      const direction = new THREE.Vector3();
-      direction.set(
-        charac.position.x - mesh.position.x, 
-        0,
-        charac.position.z - mesh.position.z
-      ).normalize();
-      const targetPosition = new THREE.Vector3();
-      targetPosition.copy(mesh.position).sub(direction);
-      targetPosition.y = mesh.position.y;
-      mesh.lookAt(targetPosition);
-    }
-  });
-  t1.to(mesh.position, {
-    y: mesh.position.y * 1.4,
-    x: mesh.position.x + (charac.position.x - mesh.position.x) * 0.5,
-    z: mesh.position.z + (charac.position.z - mesh.position.z) * 0.5,
-    ease: "power2.out",
-  });
-  t1.to(mesh.scale, {
-    y: originalScale.y * 2.0,
-    x: originalScale.x * 0.6,
-    z: originalScale.z * 0.6,
-    duration: jumpDuration * 0.25,
-    ease: "power2.out",
-  }, "<");
-  t1.to(mesh.scale, {
-    y: originalScale.y,
-    x: originalScale.x,
-    z: originalScale.z,
-    duration: jumpDuration * 0.45,
-    ease: "power2.in",
-  }, jumpDuration * 0.25);
-  t1.to(mesh.position, {
-    y: 13,
-    x: charac.position.x,
-    z: charac.position.z,
-    duration: jumpDuration * 0.40,
-    ease: "power2.in",
-  }, "<");
-  t1.to(mesh.scale, {
-    y: originalScale.y * 0.5,
-    x: originalScale.x * 1.6,
-    z: originalScale.z * 1.6,
-    duration: jumpDuration * 0.25,
-    ease: "power2.out",
-  }, jumpDuration * 0.60);
-  t1.to(mesh.scale, {
-    y: originalScale.y,
-    x: originalScale.x,
-    z: originalScale.z,
-    duration: jumpDuration * 0.25,
-    ease: "power2.inout",
-  }, jumpDuration * 0.85);
+  animationManager.chase(meshID);
 }
+
 function shake(meshID) {
-  if (!isCharacterReady) return;
-  const mesh = scene.getObjectByName(meshID);
-  const jumpDuration = 0.8;
-  const originalScale = {
-    x: mesh.scale.x,
-    y: mesh.scale.y,
-    z: mesh.scale.z
-  };
-  isCharacterReady = false;
-  const t1 = gsap.timeline();
-    t1.to(mesh.rotation, {
-    y: mesh.rotation.y + Math.PI * 2,
-    duration: jumpDuration * 0.45,
-    ease: "power2.in",
-  });
-  t1.to(mesh.scale, {
-    y: originalScale.y * 0.8,
-    x: originalScale.x * 0.8,
-    z: originalScale.z * 0.8,
-    duration: jumpDuration * 0.25,
-    ease: "power2.out",
-  }, "<");
-  t1.to(mesh.scale, {
-    y: originalScale.y,
-    x: originalScale.x,
-    z: originalScale.z,
-    duration: jumpDuration * 0.45,
-    ease: "power2.in",
-  }, jumpDuration * 0.25);
-  t1.to(mesh.position, {
-    y: mesh.position.y,
-    duration: jumpDuration * 0.40,
-    ease: "power2.in",
-  }, "<");
-  t1.to(mesh.scale, {
-    y: originalScale.y * 1.1,
-    x: originalScale.x * 1.1,
-    z: originalScale.z * 1.1,
-    duration: jumpDuration * 0.25,
-    ease: "power2.out",
-  }, jumpDuration * 0.60);
-  t1.to(mesh.scale, {
-    y: originalScale.y,
-    x: originalScale.x,
-    z: originalScale.z,
-    duration: jumpDuration * 0.25,
-    ease: "power2.inout",
-    onComplete: () => {
-      isCharacterReady = true;
-    }
-  }, jumpDuration * 0.85);
+  animationManager.shake(meshID);
 }
+
 function dancing1() {
-  const head = scene.getObjectByName("Character_dance_head");
-  const mesh = scene.getObjectByName("Character_dance");
-  const t1 = gsap.timeline();
-  const bodyTimeline = gsap.timeline({repeat: -1, yoyo: true});
-  bodyTimeline.to(mesh.rotation, {
-    x: mesh.rotation.x + 0.15,
-    duration: 0.7,
-    ease: "sine.inOut"
-  });
-  const headTimeline = gsap.timeline({repeat: -1, yoyo: true});
-  headTimeline.to(head.rotation, {
-    z: head.rotation.z + (Math.PI / 12),
-    duration: 0.7,
-    ease: "sine.inOut"
-  });
-  const headSideTimeline = gsap.timeline({repeat: -1, yoyo: true});
-  headSideTimeline.to(head.rotation, {
-    y: head.rotation.y + (Math.PI / 12),
-    duration: 1.2,
-    ease: "sine.inOut"
-  });
-  headSideTimeline.to(head.rotation, {
-    y: head.rotation.y - (Math.PI / 12),
-    duration: 1.2,
-    ease: "sine.inOut"
-  });
-  dancing = true;
-  }
+  animationManager.dancing1();
+}
+
 function danceback() {
-  const head = scene.getObjectByName("Character_dance_head");
-  if (head) {
-    gsap.killTweensOf(head.rotation);
-    gsap.to(head.rotation, {
-      z: 0,
-      y: 0,
-      duration: 0.5,
-      ease: "power2.inOut"
-    });
-  }
+  animationManager.danceback();
 }
+
 function secretrevealmilktea(meshID) {
-  if (!isCharacterReady) return;
-  const mesh = scene.getObjectByName(meshID);
-  const jumpDuration = 0.8;
-  const originalRotation = mesh.rotation.x;
-  isCharacterReady = false;
-  const t1 = gsap.timeline();
-    t1.to(mesh.rotation, {
-    x: mesh.rotation.x - 2,
-    duration: jumpDuration * 0.7,
-    ease: "bounce.out",
-  });
-  t1.to(mesh.rotation, {
-    x: originalRotation,
-    duration: jumpDuration * 1.0,
-    ease: "bounce.out",
-    onComplete: () => {
-      isCharacterReady = true;
-    }
-  }, jumpDuration * 2.0);
+  animationManager.secretrevealmilktea(meshID);
 }
+
 function binopen(meshID) {
-  if (!isCharacterReady) return;
-  const mesh = scene.getObjectByName(meshID);
-  const jumpDuration = 0.8;
-  const originalRotation = mesh.rotation.z;
-  isCharacterReady = false;
-  const t1 = gsap.timeline();
-    t1.to(mesh.rotation, {
-    z: mesh.rotation.z - Math.PI/2,
-    duration: jumpDuration * 0.7,
-    ease: "bounce.out",
-    });
-  t1.to(mesh.rotation, {
-    z: originalRotation,
-    duration: jumpDuration * 1.0,
-    ease: "bounce.out",
-    onComplete: () => {
-      isCharacterReady = true;
-    }
-  }, jumpDuration * 3.0);
+  animationManager.binopen(meshID);
 }
+
 function garageopen(meshID) {
-  if (!isCharacterReady) return;
-  const mesh = scene.getObjectByName(meshID);
-  const jumpDuration = 0.8;
-  const originalPosition = mesh.position.y;
-  isCharacterReady = false;
-  const t1 = gsap.timeline();
-    t1.to(mesh.position, {
-    y: mesh.position.y + 8,
-    duration: jumpDuration * 2.0,
-    ease: "sine.out",
-    });
-  t1.to(mesh.position, {
-    y: originalPosition,
-    duration: jumpDuration * 1.0,
-    ease: "bounce.out",
-    onComplete: () => {
-      isCharacterReady = true;
-    }
-  }, jumpDuration * 3.0);
+  animationManager.garageopen(meshID);
 }
+
 function movebike(meshID) {
-  const mesh = scene.getObjectByName(meshID);
-  const jumpDuration = 0.8;
-  const t1 = gsap.timeline();
-    t1.to(mesh.position, {
-    z: mesh.position.z + 15,
-    duration: jumpDuration * 1.5,
-    ease: "sine.out",
-  });
+  animationManager.movebike(meshID);
 }
+
 function secretrevealburger(meshID) {
-  if (!isCharacterReady) return;
-  const mesh = scene.getObjectByName(meshID);
-  const jumpDuration = 0.8;
-  const originalPosition = mesh.position.z;
-  isCharacterReady = false;
-  const t1 = gsap.timeline();
-    t1.to(mesh.position, {
-    z: mesh.position.z + 0.01,
-    duration: jumpDuration * 0.7,
-    ease: "bounce.out",
-  });
-  t1.to(mesh.position, {
-    z: originalPosition,
-    duration: jumpDuration * 1.0,
-    ease: "power2.out",
-    onComplete: () => {
-      isCharacterReady = true;
-    }
-  }, jumpDuration * 2.0);
+  animationManager.secretrevealburger(meshID);
 }
+
 function secretreveal(meshID) {
-  const mesh = scene.getObjectByName(meshID);
-  const jumpDuration = 0.8;
-  const t1 = gsap.timeline();
-  t1.to(mesh.position, {
-    y: mesh.position.y + 7,
-  }, {
-    duration: jumpDuration * 0.8,
-  },"<");
-  t1.to(mesh.rotation, {
-    y: mesh.rotation.y + Math.PI * 2,
-    duration: jumpDuration * 2.0,
-    ease: "power2.inout",
-  },"<");
-    t1.to(mesh.scale, {
-    x: mesh.scale.x * 2.8,
-    y: mesh.scale.y * 2.8,
-    z: mesh.scale.z * 2.8,
-    duration: jumpDuration * 2.0,
-    ease: "power2.inout",
-  },"<");
-  t1.to(mesh.scale, {
-    x: 0,
-    y: 0,
-    z: 0,
-    duration: jumpDuration * 1.0,
-    ease: "bounce.out",
-  }, jumpDuration * 2.0);
-    setTimeout(() => {
-    playSound("collectSFX");
-    }, 1700);
+  animationManager.secretreveal(meshID);
 }
-const intensity = 0.8;
-const mixueLights = [];
-const cityLights = [];
-const chatimeLights = [];
-const mcdoLights = [];
-const rectLight = new THREE.RectAreaLight( 0x11A3E4, 1.5, 13, 4.5 );
-rectLight.position.set( 3, 16, -16.5 );
-rectLight.lookAt( -5000, 0, 90 );
-rectLight.userData.originalIntensity = 1.5;
-scene.add( rectLight );
-mixueLights.push(rectLight);
-const rectLight2 = new THREE.RectAreaLight( 0xB7FF5B, 1.5, 6.8, 6.8 );
-rectLight2.position.set( 19.3, 18.6, -2.3 );
-rectLight2.lookAt( -5000, 0, 90 );
-rectLight2.userData.originalIntensity = 1.5;
-scene.add( rectLight2 );
-mixueLights.push(rectLight2);
-const rectLight4 = new THREE.RectAreaLight( 0xFFFFFF, 1.5, 8, 8 );
-rectLight4.position.set( 13, 18, -79 );
-rectLight4.lookAt( 0, 0, 90 );
-rectLight4.userData.originalIntensity = 1.5;
-scene.add( rectLight4 ); 
-mixueLights.push(rectLight4);
-const rectLight5 = new THREE.RectAreaLight( 0x6B6BA0, intensity , 20, 7 );
-rectLight5.position.set( -97, 17.3, -26);
-rectLight5.lookAt(-97, 20, 1000);
-rectLight5.userData.originalIntensity = intensity ;
-scene.add( rectLight5 );
-cityLights.push(rectLight5);
-const rectLight6 = new THREE.RectAreaLight( 0x86A5A5, intensity , 20, 7 );
-rectLight6.position.set( -10, 17.3, -25);
-rectLight6.lookAt(-10, 20, 1000);
-rectLight6.userData.originalIntensity = intensity ;
-scene.add( rectLight6 );
-cityLights.push(rectLight6);
-const rectLight7 = new THREE.RectAreaLight( 0x6286A5, intensity , 28, 7 );
-rectLight7.position.set( 88, 17.3, -66);
-rectLight7.lookAt(88, 20, 1000);
-rectLight7.userData.originalIntensity = intensity ;
-scene.add( rectLight7 );
-cityLights.push(rectLight7);
 
-const rectLight10 = new THREE.RectAreaLight( 0xFFFFFF, intensity * 0.3 , 15, 3 );
-rectLight10.position.set( 82, 25.3, -66);
-rectLight10.lookAt(82, 20, 1000);
-rectLight10.userData.originalIntensity = intensity * 0.3 ;
-scene.add( rectLight10 );
-cityLights.push(rectLight10);
-const spotLight1 = new THREE.SpotLight(0xFFD897, 1, 50, Math.PI / 4, 0.5, 2);
-spotLight1.position.set(33.7, 33, 21.5);
-spotLight1.target.position.set(33.7, 0, 17.5);
-scene.add(spotLight1);
-scene.add(spotLight1.target);
-spotLight1.castShadow = false;
-spotLight1.userData.originalIntensity = 1;
-cityLights.push(spotLight1);
-const spotLight2 = new THREE.SpotLight(0xFFD897, 1, 50, Math.PI / 4, 0.5, 2);
-spotLight2.position.set(-25.7, 33, 21.5);
-spotLight2.target.position.set(-25.7, 0, 17.5);
-scene.add(spotLight2);
-scene.add(spotLight2.target);
-spotLight2.castShadow = false;
-spotLight2.userData.originalIntensity = 1;
-cityLights.push(spotLight2);
+// Initialize all lights via LightManager
+lightManager.initializeLights(scene);
+lightManager.storeOriginalIntensities();
 
-const rectLight11 = new THREE.RectAreaLight( 0xDA716D, 1.5, 3, 2.4 );
-rectLight11.position.set( 14.8, 19, -7.4 );
-rectLight11.lookAt( 14.8, 0, 1000 );
-rectLight11.userData.originalIntensity = intensity * 2.5;
-scene.add( rectLight11 );
-chatimeLights.push(rectLight11);
-const rectLight12 = new THREE.RectAreaLight( 0xDAA86D, 1.5, 3, 2.4 );
-rectLight12.position.set( 4, 19, -7.4 );
-rectLight12.lookAt( 4, -10, 1000 );
-rectLight12.userData.originalIntensity = intensity * 2.5;
-scene.add( rectLight12 );
-chatimeLights.push(rectLight12); 
-
-const rectLight14 = new THREE.RectAreaLight( 0xE4D45C, 1.5, 18, 2.4 );
-rectLight14.position.set( -11, 20, -30 );
-rectLight14.lookAt( 1000, 20, -20 );
-rectLight14.userData.originalIntensity = intensity * 2.5;
-scene.add( rectLight14 );
-chatimeLights.push(rectLight14);
-const rectLight15 = new THREE.RectAreaLight( 0xFF0000, 1, 3, 5 );
-rectLight15.position.set( 8.3, 21.5, -26.3 );
-rectLight15.lookAt( -1000, 22, -26.5 );
-rectLight15.userData.originalIntensity = intensity * 2.5;
-scene.add( rectLight15 );
-mcdoLights.push(rectLight15);
-const rectLight16 = new THREE.RectAreaLight( 0xFF0000, 1, 3, 5 );
-rectLight16.position.set( 8.3, 21.5, -14.3 );
-rectLight16.lookAt( -1000, 22, -14.5 );
-rectLight16.userData.originalIntensity = intensity * 2.5;
-scene.add( rectLight16 );
-mcdoLights.push(rectLight16);
-const rectLight17 = new THREE.RectAreaLight( 0xFFFF00, 1, 3, 5 );
-rectLight17.position.set( 8.3, 21.5, -67.1 );
-rectLight17.lookAt( -1000, 22, -14.5 );
-rectLight17.userData.originalIntensity = intensity * 2.5;
-scene.add( rectLight17 );
-mcdoLights.push(rectLight17);
-const rectLight18 = new THREE.RectAreaLight( 0xFFFF00, 1, 3, 5 );
-rectLight18.position.set( 8.3, 21.5, -55.2 );
-rectLight18.lookAt( -1000, 22, -14.5 );
-rectLight18.userData.originalIntensity = intensity * 2.5;
-scene.add( rectLight18 );
-mcdoLights.push(rectLight18);
-const rectLight19 = new THREE.RectAreaLight( 0xFFFFFF, 2, 13, 3 );
-rectLight19.position.set( -22, 21, -40 );
-rectLight19.lookAt( 1000, 21, -40 );
-rectLight19.userData.originalIntensity = intensity * 2.5;
-scene.add( rectLight19 );
-mcdoLights.push(rectLight19);
-const rectLights = [...mixueLights, ...cityLights, ...chatimeLights, ...mcdoLights];
+// Wrapper functions for light controls (delegate to lightManager)
 function turnOnMcdoLights() {
-  mcdoLights.forEach(light => {
-    light.intensity = light.userData.originalIntensity;
-  });
+  lightManager.turnOnMcdoLights();
 }
 function turnOffMcdoLights() {
-  mcdoLights.forEach(light => {
-    light.intensity = 0;
-  });
+  lightManager.turnOffMcdoLights();
 }
 function turnOnMcdoLightsFade() {
-    mcdoLights.forEach(light => {
-        gsap.to(light, {
-            intensity: light.userData.originalIntensity,
-            duration: 1.0,
-            ease: "power2.inOut"
-        });
-    });
+  lightManager.turnOnMcdoLightsFade();
 }
 function turnOffMcdoLightsFade() {
-    mcdoLights.forEach(light => {
-        gsap.to(light, {
-            intensity: 0,
-            duration: 1.0,
-            ease: "power2.inOut"
-        });
-    });
+  lightManager.turnOffMcdoLightsFade();
 }
 function turnOnChatimeLights() {
-  chatimeLights.forEach(light => {
-    light.intensity = light.userData.originalIntensity;
-  });
+  lightManager.turnOnChatimeLights();
 }
 function turnOffChatimeLights() {
-  chatimeLights.forEach(light => {
-    light.intensity = 0;
-  });
+  lightManager.turnOffChatimeLights();
 }
 function turnOnChatimeLightsFade() {
-    chatimeLights.forEach(light => {
-        gsap.to(light, {
-            intensity: light.userData.originalIntensity,
-            duration: 1.0,
-            ease: "power2.inOut"
-        });
-    });
+  lightManager.turnOnChatimeLightsFade();
 }
 function turnOffChatimeLightsFade() {
-    chatimeLights.forEach(light => {
-        gsap.to(light, {
-            intensity: 0,
-            duration: 1.0,
-            ease: "power2.inOut"
-        });
-    });
+  lightManager.turnOffChatimeLightsFade();
 }
 function turnOffMixueLightsFade() {
-    mixueLights.forEach(light => {
-        gsap.to(light, {
-            intensity: 0,
-            duration: 1.0,
-            ease: "power2.inOut"
-        });
-    });
+  lightManager.turnOffMixueLightsFade();
 }
 function turnOffCityLightsFade() {
-    cityLights.forEach(light => {
-        gsap.to(light, {
-            intensity: 0,
-            duration: 1.0,
-            ease: "power2.inOut"
-        });
-    });
+  lightManager.turnOffCityLightsFade();
 }
 function turnOnMixueLightsFade() {
-    mixueLights.forEach(light => {
-        gsap.to(light, {
-            intensity: light.userData.originalIntensity,
-            duration: 1.0,
-            ease: "power2.inOut"
-        });
-    });
+  lightManager.turnOnMixueLightsFade();
 }
 function turnOnCityLightsFade() {
-    cityLights.forEach(light => {
-        gsap.to(light, {
-            intensity: light.userData.originalIntensity,
-            duration: 1.0,
-            ease: "power2.inOut"
-        });
-    });
+  lightManager.turnOnCityLightsFade();
 }
 function turnOffMixueLights() {
-    mixueLights.forEach(light => {
-        light.intensity = 0;
-    });
+  lightManager.turnOffMixueLights();
 }
 function turnOffCityLights() {
-    cityLights.forEach(light => {
-        light.intensity = 0;
-    });
+  lightManager.turnOffCityLights();
 }
 function turnOnMixueLights() {
-    mixueLights.forEach(light => {
-        light.intensity = light.userData.originalIntensity;
-    });
+  lightManager.turnOnMixueLights();
 }
 function turnOnCityLights() {
-    cityLights.forEach(light => {
-        light.intensity = light.userData.originalIntensity;
-    });
+  lightManager.turnOnCityLights();
 }
-rectLights.forEach(light => {
-    light.userData.originalIntensity = light.intensity;
-});
 function lightOn() {
-  if (day === false) {
-    if (frommixue === true) {
-      turnOnMixueLights();
-    } else if (fromchatime === true) {
-      turnOnChatimeLights();
-    } else if (frommcdo === true) {
-      turnOnMcdoLights();
-    }
-  }
-  if (frommixue === true) {
-    lightObjects.forEach(lightName => {
-      const lightMesh = scene.getObjectByName(lightName);
-      const original = originalMaterials[lightName];
-      if (lightMesh && lightMesh.material && original) {
-        if (Array.isArray(lightMesh.material)) {
-          lightMesh.material.forEach((mat, index) => {
-            if (original[index]) {
-              mat.color.setRGB(original[index].color.r, original[index].color.g, original[index].color.b);
-              if (mat.emissive) {
-                mat.emissive.setRGB(original[index].emissive.r, original[index].emissive.g, original[index].emissive.b);
-              }
-              mat.emissiveIntensity = original[index].emissiveIntensity;
-              mat.needsUpdate = true;
-            }
-          });
-        } else {
-          lightMesh.material.color.setRGB(original.color.r, original.color.g, original.color.b);
-          if (lightMesh.material.emissive) {
-            lightMesh.material.emissive.setRGB(original.emissive.r, original.emissive.g, original.emissive.b);
-          }
-          lightMesh.material.emissiveIntensity = original.emissiveIntensity;
-          lightMesh.material.needsUpdate = true;
-        }
-      }
-    });
-  } 
-  else if (fromchatime === true) {
-    forceLightObjectsRestore();
-  } else if (frommcdo === true) {
-    forceLightObjectsRestore3();
-  }
+  lightManager.lightOn(day, frommixue, fromchatime, frommcdo);
 }
 function lightOff() {
-  if (frommixue === true) {
-    turnOffMixueLights();
-  } else if (fromchatime === true) {
-    turnOffChatimeLights();
-  } else if (frommcdo === true) {
-    turnOffMcdoLights();
-  } else {
-    turnOffCityLights();
-  }
-  if (frommixue === true) {
-    lightObjects.forEach(lightName => {
-      const lightMesh = scene.getObjectByName(lightName);
-      if (lightMesh && lightMesh.material) {
-        if (Array.isArray(lightMesh.material)) {
-          lightMesh.material.forEach(mat => {
-            mat.color.setRGB(0, 0, 0);
-            if (mat.emissive) {
-              mat.emissive.setRGB(0, 0, 0);
-            }
-            mat.emissiveIntensity = 0;
-            mat.needsUpdate = true;
-          });
-        } else {
-          lightMesh.material.color.setRGB(0, 0, 0);
-          if (lightMesh.material.emissive) {
-            lightMesh.material.emissive.setRGB(0, 0, 0);
-          }
-          lightMesh.material.emissiveIntensity = 0;
-          lightMesh.material.needsUpdate = true;
-        }
-      }
-    });
-  } 
-  if (fromchatime === true) {
-  forceLightObjectsBlack();
-  }
-  if (frommcdo === true) {
-    forceLightObjectsBlack();
-  }
+  lightManager.lightOff(frommixue, fromchatime, frommcdo);
 }
-function forceLightObjectsBlack() {
-  if (fromchatime === true) {
-  lightObjects2.forEach(lightName => {
-    const obj = scene.getObjectByName(lightName);
-    if (obj) {
-      if (obj.material) {
-        setToBlack(obj);
-      }
-      obj.traverse(child => {
-        if (child.material && child !== obj) {
-          setToBlack(child);
-        }
-      });
-    }
-  });
-} else if (frommcdo === true) {
-  lightObjects3.forEach(lightName => {
-    const obj = scene.getObjectByName(lightName);
-    if (obj) {
-      if (obj.material) {
-        setToBlack(obj);
-      }
-      obj.traverse(child => {
-        if (child.material && child !== obj) {
-          setToBlack(child);
-        }
-      });
-    }
-  });
+function forceLightObjectsRestore() {
+  lightManager.forceLightObjectsRestore();
 }
-}
-  function setToBlack(object) {
-    if (Array.isArray(object.material)) {
-      object.material.forEach(mat => {
-        mat.color.setRGB(0, 0, 0);
-        if (mat.emissive) mat.emissive.setRGB(0, 0, 0);
-        mat.emissiveIntensity = 0;
-        mat.needsUpdate = true;
-      });
-    } else {
-      object.material.color.setRGB(0, 0, 0);
-      if (object.material.emissive) object.material.emissive.setRGB(0, 0, 0);
-      object.material.emissiveIntensity = 0;
-      object.material.needsUpdate = true;
-    }
+function forceLightObjectsRestore3() {
+  lightManager.forceLightObjectsRestore3();
 }
   function tapestop() {
     characterDance();
@@ -2219,21 +913,20 @@ function forceLightObjectsBlack() {
         playSound("mixuemusicSFX");
         playSound("tapeSFX");
         hideSubtitle();
-        characterNormal()
-        isCharacterReady = true;
+        danceback();  // Stop dance animations BEFORE switching character
+        characterNormal();
+        setIsCharacterReady(true);
         tapeplaying = false;
-        dancing = false;
-        danceback();
         }, 21000);
   } else if (fromchatime === true) {
     setTimeout(() => {
         playSound("chatimemusicSFX");
         playSound("tapeSFX");
         hideSubtitle();
-        characterNormal()
-        isCharacterReady = true;
+        danceback();  // Stop dance animations BEFORE switching character
+        characterNormal();
+        setIsCharacterReady(true);
         tapeplaying = false;
-        dancing = false;
         }, 46000);
   } else if (frommcdo === true) {
     setTimeout(() => {
@@ -2241,10 +934,10 @@ function forceLightObjectsBlack() {
         playSound("tapeSFX");
         hideSubtitle();
         stopSound("vr3SFX");
-        characterNormal()
-        isCharacterReady = true;
+        danceback();  // Stop dance animations BEFORE switching character
+        characterNormal();
+        setIsCharacterReady(true);
         tapeplaying = false;
-        dancing = false;
         }, 30000);
   }
 }
@@ -2268,8 +961,55 @@ let tapeplaying = false;
 let showBike = false;
 let petshown = false;
 let characteronbike = false;
-function onClick() {
-    if (intersectObject !== "") {
+
+// Click cooldown to prevent double-clicking glitches
+let lastClickTime = 0;
+const CLICK_COOLDOWN = 500; // 500ms cooldown between clicks on transition objects
+
+// Helper function to get current intersected object (fresh raycast)
+function getCurrentIntersectedObject() {
+    raycaster.setFromCamera(pointer, camera);
+    const intersects = raycaster.intersectObjects(intersectObjects, false);
+    if (intersects.length > 0) {
+        if (intersects[0].object.userData.clickName) {
+            return intersects[0].object.userData.clickName;
+        } else if (intersects[0].object.parent) {
+            return intersects[0].object.parent.name;
+        } else {
+            return intersects[0].object.name;
+        }
+    }
+    return "";
+}
+
+// Objects that need click cooldown protection (transitions, etc.)
+const cooldownObjects = [
+    "exit_mixue", "exit_chatime", "exit_mcdo",
+    "enter_mixue", "enter_chatime", "enter_mcdo", "enter_compark"
+];
+
+function onClick(event) {
+    // Ignore clicks on settings panel, modals, or other UI elements
+    if (settingsPanel && settingsPanel.contains(event.target)) return;
+    if (settingsButton && settingsButton.contains(event.target)) return;
+    if (whatsNewPanel && whatsNewPanel.contains(event.target)) return;
+    if (whatsNewOverlay && whatsNewOverlay.contains(event.target)) return;
+    
+    // Do a fresh raycast to verify object is still under cursor
+    const currentObject = getCurrentIntersectedObject();
+    if (currentObject !== "") {
+        // Check click cooldown for transition objects
+        if (cooldownObjects.includes(currentObject)) {
+            const now = Date.now();
+            if (now - lastClickTime < CLICK_COOLDOWN) {
+                return; // Ignore click - too soon after last click
+            }
+            lastClickTime = now;
+        }
+        
+        // Update intersectObject with fresh value
+        intersectObject = currentObject;
+        
         if (["mixue", "grimace"].includes(intersectObject)) {
             jumpCharacter(intersectObject);
             if (!soundManager.isMuted) {
@@ -2279,93 +1019,102 @@ function onClick() {
           "frog", "secret_apple", "bin", "garage", "ball", "panda",
           "crow","bell2","register2","secret_milktea","flowers",
            "secret_burger", "duck"].includes(intersectObject)) {
-            if (isCharacterReady) {
-        if (!soundManager.isMuted) {
-          if (intersectObject === "dove") {
-                playSound("birdSFX");
-                playSound("flapSFX");
-        jumpCharacter2(intersectObject);
-                  } else if (intersectObject === "panda") {
-                playSound("jumpSFX");
-        jumpCharacter2(intersectObject);
-          } else if (intersectObject === "crow") {
-                playSound("crowSFX");
-                playSound("flapSFX");
-        jumpCharacter2(intersectObject);
-                  } else if (intersectObject === "duck") {
-                playSound("duckSFX");
-                playSound("flapSFX");
-        jumpCharacter3(intersectObject);
-          } else if (intersectObject === "bell" || intersectObject === "bell2") {
-                playSoundWithVolume("bellSFX");
-        jumpCharacter2(intersectObject);
-          } else if (intersectObject === "register" || intersectObject === "register2") {
-                playSound("moneySFX");
-        jumpCharacter2(intersectObject);
-          } else if (intersectObject === "secret_icecream") {
-                playSound("machineSFX");
-        shake(intersectObject);
-        if (itemicecream === false) {
-        secretreveal("item_icecream");
+            if (getIsCharacterReady()) {
+                // Don't set isCharacterReady=false here - animation functions handle it internally
+                // Play animations regardless of mute state, only sounds are conditional
+                if (intersectObject === "dove") {
+                    if (!soundManager.isMuted) {
+                        playSound("birdSFX");
+                        playSound("flapSFX");
+                    }
+                    jumpCharacter2(intersectObject);
+                } else if (intersectObject === "panda") {
+                    if (!soundManager.isMuted) playSound("jumpSFX");
+                    jumpCharacter2(intersectObject);
+                } else if (intersectObject === "crow") {
+                    if (!soundManager.isMuted) {
+                        playSound("crowSFX");
+                        playSound("flapSFX");
+                    }
+                    jumpCharacter2(intersectObject);
+                } else if (intersectObject === "duck") {
+                    if (!soundManager.isMuted) {
+                        playSound("duckSFX");
+                        playSound("flapSFX");
+                    }
+                    jumpCharacter3(intersectObject);
+                } else if (intersectObject === "bell" || intersectObject === "bell2") {
+                    if (!soundManager.isMuted) playSoundWithVolume("bellSFX");
+                    jumpCharacter2(intersectObject);
+                } else if (intersectObject === "register" || intersectObject === "register2") {
+                    if (!soundManager.isMuted) playSound("moneySFX");
+                    jumpCharacter2(intersectObject);
+                } else if (intersectObject === "secret_icecream") {
+                    if (!soundManager.isMuted) playSound("machineSFX");
+                    shake(intersectObject);
+                    if (itemicecream === false) {
+                        secretreveal("item_icecream");
+                    }
+                    itemicecream = true;
+                } else if (intersectObject === "secret_milktea") {
+                    if (!soundManager.isMuted) playSound("clickSFX");
+                    secretrevealmilktea(intersectObject);
+                    if (itemmilktea === false) {
+                        secretreveal("item_milktea");
+                    }
+                    itemmilktea = true;
+                } else if (intersectObject === "secret_apple") {
+                    if (!soundManager.isMuted) playSound("bushSFX");
+                    shake(intersectObject);
+                    if (itemapple === false) {
+                        secretreveal("item_apple");
+                    }
+                    itemapple = true;
+                } else if (intersectObject === "secret_burger") {
+                    if (!soundManager.isMuted) playSound("clickSFX");
+                    secretrevealburger(intersectObject);
+                    if (itemburger === false) {
+                        secretreveal("item_burger");
+                    }
+                    itemburger = true;
+                } else if (intersectObject === "frog") {
+                    if (characteronbike === false) {
+                        chaseCharacter();
+                    } else {
+                        characterNormal();
+                        characteronbike = false;
+                        chaseCharacter();
+                    }
+                } else if (intersectObject === "flowers") {
+                    if (!soundManager.isMuted) playSound("magicSFX");
+                    jumpCharacter2(intersectObject);
+                } else if (intersectObject === "bin") {
+                    binopen(intersectObject);
+                    if (!soundManager.isMuted) {
+                        playSound("closeSFX");
+                        setTimeout(() => {
+                            playSound("closeSFX");
+                        }, 2000);
+                    }
+                } else if (intersectObject === "garage") {
+                    garageopen(intersectObject);
+                    if (!soundManager.isMuted) {
+                        playSound("garageSFX");
+                        setTimeout(() => {
+                            playSound("closeSFX");
+                        }, 2500);
+                    }
+                    if (showBike === false) {
+                        setTimeout(() => {
+                            movebike("the_bike");
+                            showBike = true;
+                        }, 800);
+                    }
+                } else if (intersectObject === "ball") {
+                    if (!soundManager.isMuted) playSound("jumpSFX");
+                    jumpCharacter2(intersectObject);
                 }
-                itemicecream = true;
-          } else if (intersectObject === "secret_milktea") {
-                playSound("clickSFX");
-                secretrevealmilktea(intersectObject);
-                if (itemmilktea === false) {
-                  secretreveal("item_milktea");
-                }
-                itemmilktea = true;
-          } else if (intersectObject === "secret_apple") {
-                playSound("bushSFX");
-                shake(intersectObject);
-                if (itemapple === false) {
-                  secretreveal("item_apple");
-                }
-                itemapple = true;
-          } else if (intersectObject === "secret_burger") {
-                playSound("clickSFX");
-                secretrevealburger(intersectObject);
-                if (itemburger === false) {
-                secretreveal("item_burger");
-                }
-                itemburger = true;
-          }else if (intersectObject === "frog") {
-            if (characteronbike === false) {
-                chaseCharacter();
-            } else {
-              characterNormal();
-            characteronbike = false;
-                chaseCharacter();
             }
-          } else if (intersectObject === "flowers") {
-                playSound("magicSFX");
-        jumpCharacter2(intersectObject);
-            } else if (intersectObject === "bin") {
-                binopen(intersectObject);
-            playSound("closeSFX");
-            setTimeout(() => {
-            playSound("closeSFX");
-            }, 2000);
-            } else if (intersectObject === "garage") {
-                garageopen(intersectObject);
-                playSound("garageSFX");
-                setTimeout(() => {
-                playSound("closeSFX");
-                }, 2500);
-                if (showBike === false) {
-                    setTimeout(() => {
-                    movebike("the_bike");
-                    showBike = true;
-                    }, 800);
-                }
-              } else if (intersectObject === "ball") {
-                playSound("jumpSFX");
-                jumpCharacter2(intersectObject);
-              }
-        }
-        isCharacterReady = false;
-        }  
       } else if (["pet"].includes(intersectObject) && characteronbike === false) {
                 playSound("clickSFX");
                 gocharacter(intersectObject);
@@ -2378,13 +1127,13 @@ function onClick() {
                   playSound("magicSFX");
                 }, 900);
           } else if (["Phone_one", "Phone_two", "Phone_three", "Phone_four"].includes(intersectObject)) {
-    if (isCharacterReady) {
+    if (getIsCharacterReady()) {
       if (isGuest === false) {
         showPhone(intersectObject);
         if (!soundManager.isMuted) {
             playSound("phoneSFX");
         }
-        isCharacterReady = false;
+        setIsCharacterReady(false);
       } else {
         notforguest();
       }
@@ -2438,8 +1187,8 @@ function onClick() {
           }
         } else if (["tape","tape_two", "tape_three"].includes(intersectObject)) {
         if (!soundManager.isMuted) {
-            if (isCharacterReady) {
-        isCharacterReady = false;
+            if (getIsCharacterReady()) {
+        setIsCharacterReady(false);
         playSound("tapeSFX");
         stopSound("mixuemusicSFX");
         stopSound("chatimemusicSFX");
@@ -2467,13 +1216,13 @@ function onClick() {
      }
     }
         } else if (["note", "note_two", "note_three"].includes(intersectObject)){
-            if (isCharacterReady) {
+            if (getIsCharacterReady()) {
               if (isGuest === false) {
             showModal(intersectObject);
             if (!soundManager.isMuted) {
                 playSound("paperSFX");
                 }
-            isCharacterReady = false;
+            setIsCharacterReady(false);
             } else {
                 notforguest();
           }
@@ -2481,12 +1230,12 @@ function onClick() {
         } else if (["speaker","speaker2","speaker3"].includes(intersectObject)){
             if (!soundManager.isMuted) {
                 playSound("phoneSFX");
-              if (!sounds.mixuemusicSFX.playing() && ["speaker"].includes(intersectObject)) {
-                playSound("mixuemusicSFX");
-              } else if (!sounds.chatimemusicSFX.playing() && ["speaker2"].includes(intersectObject)) {
-                playSound("chatimemusicSFX");
-              } else if (!sounds.mcdomusicSFX.playing() && ["speaker3"].includes(intersectObject)) {
-                playSound("mcdomusicSFX");
+              if ((!sounds.mixuemusicSFX || !sounds.mixuemusicSFX.playing()) && ["speaker"].includes(intersectObject)) {
+                playSound("mixuemusicSFX", { loop: true });
+              } else if ((!sounds.chatimemusicSFX || !sounds.chatimemusicSFX.playing()) && ["speaker2"].includes(intersectObject)) {
+                playSound("chatimemusicSFX", { loop: true });
+              } else if ((!sounds.mcdomusicSFX || !sounds.mcdomusicSFX.playing()) && ["speaker3"].includes(intersectObject)) {
+                playSound("mcdomusicSFX", { loop: true });
               } else {
                 stopSound("mixuemusicSFX");
                 stopSound("chatimemusicSFX");
@@ -2494,7 +1243,7 @@ function onClick() {
               }
             }
         } else if (["bike"].includes(intersectObject)) {
-          if (isCharacterReady === true) {
+          if (getIsCharacterReady() === true) {
           playSound("bikebellSFX");
           if (characteronbike === false && showBike === true) {
           characterBike();
@@ -2540,28 +1289,21 @@ function onClick() {
                 switch_three = true;
           }
        }
-     } else {
-      console.log("No valid object clicked or not ready.");
      }
-          console.log(intersectObject);
    }
  }
-function showSubtitle(subtitleId) {
-    if (subtitles[subtitleId]) {
-        subtitleElement.textContent = subtitles[subtitleId].text;
-        subtitleElement.classList.remove('hidden');
-        subtitleElement.classList.add('show');
-    }
-}
-function hideSubtitle() {
-    subtitleElement.classList.remove('show');
-    setTimeout(() => {
-        subtitleElement.classList.add('hidden');
-    }, 500);
-}
 function onPointerMove( event ) {
 	pointer.x = ( event.clientX / window.innerWidth ) * 2 - 1;
 	pointer.y = - ( event.clientY / window.innerHeight ) * 2 + 1;
+    
+    // Update cursor style based on what's being hovered
+    raycaster.setFromCamera(pointer, camera);
+    const intersects = raycaster.intersectObjects(intersectObjects, false);
+    if (intersects.length > 0) {
+        canvas.classList.add('pointer-cursor');
+    } else {
+        canvas.classList.remove('pointer-cursor');
+    }
 }
 function updateCollisionOctree() {
     colliderOctree = new Octree();
@@ -2727,7 +1469,6 @@ function GOcity() {
                 groundCollider.updateMatrixWorld(true);
             }
         }
-        updateCollisionOctree();
         cameraFlip2();
         camflip = true;
         turnOnCityLights();
@@ -2741,9 +1482,9 @@ function GOcity() {
             stopSound("chatimemusicSFX");
             stopSound("mcdomusicSFX");
             if (day === true) {
-                playSound("ambientSFX");
+                playSound("ambientSFX", { loop: true });
             } else if (day === false) {
-                playSound("nightambientSFX");
+                playSound("nightambientSFX", { loop: true });
             }
         }
         showSubtitle("subtitle_city");
@@ -2776,6 +1517,12 @@ function GOcity() {
             .add(new THREE.Vector3(0, CAPSULE_HEIGHT, 0));
         playerVelocity.set(0, 0, 0);
         character.isMoving = false;
+        playerOnFloor = true;  // Force grounded state
+        // Update octree immediately, then enable physics after a frame
+        updateCollisionOctree();
+        setTimeout(() => {
+            isTransitioning = false;  // Re-enable physics after octree is ready
+        }, 100);
     });
   }
 }
@@ -2800,14 +1547,13 @@ function Gomixue() {
                 mesh.updateMatrixWorld(true);
             }
         });
-        updateCollisionOctree();
         cameraFlip();
         turnOffCityLights()
         if (switch_one === false && day === false) {
             turnOnMixueLights()
         }
         if (!soundManager.isMuted) {
-            playSound("mixuemusicSFX");
+            playSound("mixuemusicSFX", { loop: true });
             stopSound("ambientSFX");
             stopSound("nightambientSFX");
         }
@@ -2816,6 +1562,12 @@ function Gomixue() {
             hideSubtitle();
         }, 1000);
         goin();
+        playerOnFloor = true;  // Force grounded state
+        // Update octree immediately, then enable physics after a frame
+        updateCollisionOctree();
+        setTimeout(() => {
+            isTransitioning = false;  // Re-enable physics after octree is ready
+        }, 100);
     });
 }
 function Gochatime() {
@@ -2839,14 +1591,13 @@ function Gochatime() {
                 mesh.updateMatrixWorld(true);
             }
         });
-        updateCollisionOctree();
         cameraFlip2();
         turnOffCityLights()
         if (switch_two === false && day === false) {
             turnOnChatimeLights()
         }
         if (!soundManager.isMuted) {
-            playSound("chatimemusicSFX");
+            playSound("chatimemusicSFX", { loop: true });
             stopSound("ambientSFX");
             stopSound("nightambientSFX");
         }
@@ -2855,6 +1606,12 @@ function Gochatime() {
             hideSubtitle();
         }, 1000);
         goin();
+        playerOnFloor = true;  // Force grounded state
+        // Update octree immediately, then enable physics after a frame
+        updateCollisionOctree();
+        setTimeout(() => {
+            isTransitioning = false;  // Re-enable physics after octree is ready
+        }, 100);
     });
 }
 function Gomcdo() {
@@ -2878,7 +1635,6 @@ function Gomcdo() {
                 mesh.updateMatrixWorld(true);
             }
         });
-        updateCollisionOctree();
         goin();
         cameraFlip2();
         turnOffCityLights()
@@ -2886,7 +1642,7 @@ function Gomcdo() {
             turnOnMcdoLights()
         }
         if (!soundManager.isMuted) {
-            playSound("mcdomusicSFX");
+            playSound("mcdomusicSFX", { loop: true });
             stopSound("ambientSFX");
             stopSound("nightambientSFX");
         }
@@ -2894,6 +1650,12 @@ function Gomcdo() {
         setTimeout(() => {
             hideSubtitle();
         }, 1000);
+        playerOnFloor = true;  // Force grounded state
+        // Update octree immediately, then enable physics after a frame
+        updateCollisionOctree();
+        setTimeout(() => {
+            isTransitioning = false;  // Re-enable physics after octree is ready
+        }, 100);
     });
 }
 function goin() {
@@ -2909,13 +1671,28 @@ function goin() {
     character.isMoving = false;
 }
 const fadeOverlay = document.getElementById('fadeOverlay');
+let isTransitioning = false;  // Flag to pause physics during building transitions
 function fastFadeBlack(callback, fadeInDuration = 170, fadeOutDuration = 250) {
+    // Pause physics during transition to prevent falling
+    isTransitioning = true;
+    
+    // Start the black fade overlay (no quality change yet - keep it clean)
     fadeOverlay.classList.add('active');
+    
+    // Wait until screen is fully black before doing heavy work
     setTimeout(() => {
+        // Now screen is black - safe to reduce quality for performance during loading
+        const originalPixelRatio = renderer.getPixelRatio();
+        shadowUpdateInterval = 20;  // Minimal shadow updates while hidden
+        
         if (callback) {
             callback();
         }
+        
+        // Brief delay then start fade out
         setTimeout(() => {
+            // Restore quality BEFORE revealing scene
+            shadowUpdateInterval = 2;
             fadeOverlay.classList.remove('active');
         }, 50);
     }, fadeInDuration);
@@ -2933,7 +1710,7 @@ function setDayTime() {
     } else {
         turnOffCityLightsFade();
         stopSound("nightambientSFX");
-        if (!sounds.ambientSFX.playing()) {
+        if (!sounds.ambientSFX || !sounds.ambientSFX.playing()) {
             playSound("ambientSFX");
         }
     }
@@ -3011,7 +1788,7 @@ function setNightTime() {
     } else if (frommixue === false && fromchatime === false && frommcdo === false) {
         turnOnCityLightsFade();
         stopSound("ambientSFX");
-        if (!sounds.nightambientSFX.playing()) {
+        if (!sounds.nightambientSFX || !sounds.nightambientSFX.playing()) {
             playSound("nightambientSFX");
         }
   }
@@ -3118,6 +1895,16 @@ function playerCollisions() {
 }
 function updatePlayer() {
   if (!character.instance) return;
+  
+  // Skip physics during building transitions to prevent falling
+  if (isTransitioning) {
+    playerVelocity.set(0, 0, 0);
+    return;
+  }
+  
+  // Use delta time normalized to 60fps for consistent physics
+  const dt = deltaTime / TARGET_DELTA;
+  
 if (frommixue === false && fromchatime === false && frommcdo === false) {
   if (character.instance.position.z > 3 && character.instance.position.z < 9) {
     if (camflip === false) {
@@ -3136,15 +1923,25 @@ if (frommixue === false && fromchatime === false && frommcdo === false) {
     return;
   }
    if (!playerOnFloor) {
-        playerVelocity.y -= GRAVITY * 0.035;
+        playerVelocity.y -= GRAVITY * 0.035 * dt;
     }
-    playerCollider.translate(playerVelocity.clone().multiplyScalar(0.035));
+    playerCollider.translate(playerVelocity.clone().multiplyScalar(0.035 * dt));
     playerCollisions();
+    
+    // Clamp character to ground if clipping through floor
+    if (character.instance.position.y < 1) {
+        character.instance.position.y = 1;
+        playerVelocity.y = 0;
+        playerOnFloor = true;
+        playerCollider.start.y = 1 + CAPSULE_RADIUS;
+        playerCollider.end.y = 1 + CAPSULE_HEIGHT;
+    }
+    
     character.instance.position.copy(playerCollider.start);
     character.instance.position.y -= CAPSULE_RADIUS;
     let rotationDiff = ((((targetRotation - character.instance.rotation.y) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
     let rotationSpeed = characteronbike && isChangingDirection ? 0.2 : 0.15;
-    character.instance.rotation.y += rotationDiff * rotationSpeed;
+    character.instance.rotation.y += rotationDiff * rotationSpeed * dt;
 }
 function characterDance() {
     if (!characterNormalMesh || !characterSitMesh || !characterDanceMesh) return;
@@ -3181,19 +1978,34 @@ function characterBike() {
 }
 function characterNormal() {
     if (!characterSitMesh || !characterNormalMesh || !characterDanceMesh || !thebikemesh) return;
-    if (dancing === true) {
-    characterNormalMesh.position.copy(characterDanceMesh.position);
-    characterNormalMesh.rotation.copy(characterSitMesh.rotation);
-    characterNormalMesh.scale.copy(characterDanceMesh.scale);
+    
+    // Check which mesh is currently visible to determine where to copy position from
+    if (characterDanceMesh.visible === true) {
+        // Coming from dance - copy position from dance mesh
+        characterNormalMesh.position.copy(characterDanceMesh.position);
+        characterNormalMesh.rotation.set(0, characterDanceMesh.rotation.y, 0); // Keep Y rotation, reset X/Z
+        characterNormalMesh.scale.copy(characterDanceMesh.scale);
     } else if (characteronbike === true) {
-      characterNormalMesh.position.copy(thebikemesh.position).add(new THREE.Vector3(0, 5, 0));
-      characterNormalMesh.rotation.copy(thebikemesh.rotation);
-      characterNormalMesh.scale.copy(thebikemesh.scale);
-    } else {
-    characterNormalMesh.position.copy(characterSitMesh.position);
-    characterNormalMesh.rotation.copy(characterSitMesh.rotation);
-    characterNormalMesh.scale.copy(characterSitMesh.scale);
+        // Dismount from bike with bounds checking
+        const bikePos = thebikemesh.position.clone();
+        const dismountPos = bikePos.clone().add(new THREE.Vector3(0, 5, 0));
+        
+        // Clamp position within safe bounds to prevent teleporting
+        dismountPos.x = Math.max(-150, Math.min(150, dismountPos.x));
+        dismountPos.y = Math.max(0, Math.min(200, dismountPos.y));
+        dismountPos.z = Math.max(-150, Math.min(150, dismountPos.z));
+        
+        characterNormalMesh.position.copy(dismountPos);
+        characterNormalMesh.rotation.copy(thebikemesh.rotation);
+        characterNormalMesh.scale.copy(thebikemesh.scale);
+    } else if (characterSitMesh.visible === true) {
+        // Coming from sit
+        characterNormalMesh.position.copy(characterSitMesh.position);
+        characterNormalMesh.rotation.copy(characterSitMesh.rotation);
+        characterNormalMesh.scale.copy(characterSitMesh.scale);
     }
+    // If none visible, keep current position (don't teleport)
+    
     characterNormalMesh.visible = true;
     petOnCharacterBike.visible = false
     CharacterOnBike.visible = false;
@@ -3203,29 +2015,10 @@ function characterNormal() {
     playerCollider.start.copy(characterNormalMesh.position).add(new THREE.Vector3(0, CAPSULE_RADIUS, 0));
     playerCollider.end.copy(characterNormalMesh.position).add(new THREE.Vector3(0, CAPSULE_HEIGHT, 0));
 }
+
+// Delegate zoom to CameraController
 function smoothSetZoom(targetZoom, duration = 0.5) {
-    if (zoomTween && zoomTween.kill) zoomTween.kill();
-    if (typeof gsap !== "undefined") {
-        zoomTween = gsap.to(camera, {
-            zoom: targetZoom,
-            duration: duration,
-            ease: "power2.out",
-            onUpdate: function() {
-                camera.updateProjectionMatrix();
-            }
-        });
-    } else {
-        const startZoom = camera.zoom;
-        const startTime = performance.now();
-        function animateZoom(now) {
-            const elapsed = (now - startTime) / 1000;
-            const t = Math.min(elapsed / duration, 1);
-            camera.zoom = startZoom + (targetZoom - startZoom) * t;
-            camera.updateProjectionMatrix();
-            if (t < 1) requestAnimationFrame(animateZoom);
-        }
-        requestAnimationFrame(animateZoom);
-    }
+    cameraController.smoothSetZoom(targetZoom, duration);
 }
 let isPlaceMoved = false;
 function xwall() {
@@ -3244,7 +2037,7 @@ function xwall() {
   isPlaceMoved = !isPlaceMoved;
 }
 let day = true;
-let dancing = false;
+// dancing state is managed by animationManager
 let lastJumpTime = 0;
 let lastMoveTime = 0; 
 const JUMP_COOLDOWN = 200; 
@@ -3265,6 +2058,14 @@ const keyState = {};
 keysPressOnce.forEach(key => {
     keyState[key] = false;
 });
+
+// Reset all movement keys (fixes stuck movement when opening menus)
+function resetAllKeys() {
+    for (const key in keys) {
+        keys[key] = false;
+    }
+}
+
 function onKeyDown(event) {
   if (!gameStart) return;
     const key = event.key.toLowerCase();
@@ -3282,14 +2083,14 @@ function onKeyDown(event) {
         isZooming = true;
         smoothSetZoom(1.0, 0.5);
     }
-    if (event.key === "z" && !isZooming) {
+    if (event.key.toLowerCase() === "z" && !isZooming) {
         isZooming = true;
         smoothSetZoom(zoomedInValue, 0.5);
     }
     if (event.key.toLowerCase() === "e" && characteronbike === true) {
       playSound("bikebellSFX");
     }
-    if (event.key.toLowerCase() === "c" && dancing === false && characteronbike === false) {
+    if (event.key.toLowerCase() === "c" && animationManager.dancing === false && characteronbike === false) {
         if (character.instance === characterNormalMesh) {
             characterSit();
         } else {
@@ -3355,32 +2156,11 @@ function onKeyDown(event) {
         return;
     }
 }
+
 function addSqueezeAnimation() {
-    if (!character.instance) return;
-    const jumpDuration = 0.4;
-    const t1 = gsap.timeline();
-    t1.to(character.instance.scale, {
-        x: 0.75,
-        y: 0.60,
-        z: 0.95,
-        duration: jumpDuration * 0.1,
-        ease: "power2.out",
-    });
-    t1.to(character.instance.scale, {
-        x: 0.55,
-        y: 0.80,
-        z: 0.75,
-        duration: jumpDuration * 0.3,
-        ease: "power2.inout",
-    });
-    t1.to(character.instance.scale, {
-        x: 0.65,
-        y: 0.65,
-        z: 0.87,
-        duration: jumpDuration * 0.3,
-        ease: "power1.in",
-    });
+    animationManager.addSqueezeAnimation(character);
 }
+
 function onKeyUp(event) {
   if (!gameStart) return;
     const key = event.key.toLowerCase();
@@ -3399,7 +2179,7 @@ function onKeyUp(event) {
         isZooming = false;
         smoothSetZoom(defaultZoom, 0.5);
     }
-    if (event.key === "z" && isZooming) {
+    if (event.key.toLowerCase() === "z" && isZooming) {
         isZooming = false;
         smoothSetZoom(defaultZoom, 0.5);
     }
@@ -3420,14 +2200,21 @@ let bikeSoundPlaying = false;
 let lastMoveDirection = new THREE.Vector2(0, 1);
 let currentMoveDirection = new THREE.Vector2(0, 1);
 let isChangingDirection = false;
+
+// handleMovement - now delegates bike physics to BikePhysics module
 function handleMovement() {
     if (!character.instance) return;
+    
+    // Calculate dt for frame-rate independence
+    const dt = deltaTime / TARGET_DELTA;
+    
     const currentTime = Date.now();
     const canJump = currentTime - lastJumpTime > JUMP_COOLDOWN;
     let isMoving = false;
     let soundPlayed = false;
-    const bikeMaxSpeed = MOVE_SPEED * 2;
     const walkSpeed = MOVE_SPEED;
+    
+    // Jump handling (walking mode)
     if (!characteronbike && (keys[" "] || keys["ArrowUp"]) && playerOnFloor && canJump) {
         addSqueezeAnimation();
         playerVelocity.y = JUMP_HEIGHT + 3;
@@ -3440,28 +2227,19 @@ function handleMovement() {
         keys["ArrowUp"] = false;
     } else if (characteronbike && keys[" "]) {
         bikeBraking = true;
-        bikeAccelerating = false;
     } else {
         bikeBraking = false;
     }
+    
+    // Calculate movement direction
     let forwardMovement = 0;
     let rightMovement = 0;
-    if (keys[aw]) {
-        forwardMovement += 1;
-        isMoving = true;
-    }
-    if (keys[ds]) {
-        forwardMovement -= 1;
-        isMoving = true;
-    }
-    if (keys[wd]) {
-        rightMovement -= 1;
-        isMoving = true;
-    }
-    if (keys[sa]) {
-        rightMovement += 1;
-        isMoving = true;
-    }
+    if (keys[aw]) { forwardMovement += 1; isMoving = true; }
+    if (keys[ds]) { forwardMovement -= 1; isMoving = true; }
+    if (keys[wd]) { rightMovement -= 1; isMoving = true; }
+    if (keys[sa]) { rightMovement += 1; isMoving = true; }
+    
+    // Update direction vectors
     const prevMoveDirection = new THREE.Vector2(currentMoveDirection.x, currentMoveDirection.y);
     if (isMoving) {
         let moveVectorLength = Math.sqrt(forwardMovement * forwardMovement + rightMovement * rightMovement);
@@ -3473,115 +2251,67 @@ function handleMovement() {
             isChangingDirection = dotProduct < 0.8;
         }
     }
+    
     if (characteronbike) {
-        if (isMoving && !bikeLastMoving && !bikeBraking) {
-            bikeAccelerating = true;
-            bikeDecelerating = false;
-        } 
-        else if (!isMoving && bikeLastMoving) {
-            bikeDecelerating = true;
-            bikeAccelerating = false;
-            lastMoveDirection.copy(currentMoveDirection);
+        // Delegate bike physics to BikePhysics module
+        const bikeResult = bikePhysics.handleBikeMovement(isMoving, currentMoveDirection, keys[" "], isChangingDirection, dt);
+        bikeCurrentSpeed = bikeResult.bikeCurrentSpeed;
+        bikeAcceleration = bikeResult.bikeAcceleration;
+        
+        // Apply bike velocity
+        if (isMoving && !bikeBraking) {
+            playerVelocity.z = bikeResult.velocity.z;
+            playerVelocity.x = bikeResult.velocity.x;
+            targetRotation = bikeResult.targetRotation;
+        } else if (bikeCurrentSpeed > 0) {
+            playerVelocity.z = bikeResult.velocity.z;
+            playerVelocity.x = bikeResult.velocity.x;
         }
-        bikeLastMoving = isMoving;
+        
+        // Small upward velocity to keep bike grounded
+        if (bikeCurrentSpeed > 0.1 && playerOnFloor) {
+            playerVelocity.y = 0.5;
+        }
+        
+        // Rotate wheels
+        if (bikeAcceleration > 0) {
+            bikePhysics.rotateWheels(playerVelocity, dt);
+        }
+        
         if (isMoving) {
             lastMoveDirection.copy(currentMoveDirection);
         }
-        if (isMoving && !bikeBraking) {
-            if (isChangingDirection && bikeAcceleration > 0.5) {
-                bikeAcceleration *= 0.98;
-            } else {
-                bikeAcceleration += 0.01;
-                if (bikeAcceleration >= 1.0) {
-                    bikeAcceleration = 1.0;
+    } else {
+        // Walking mode - stop bike sound if any
+        bikePhysics.stopBikeSound();
+        
+        if (isMoving) {
+            playerVelocity.z = currentMoveDirection.y * walkSpeed;
+            playerVelocity.x = currentMoveDirection.x * walkSpeed;
+            targetRotation = Math.atan2(playerVelocity.z, -playerVelocity.x);
+            
+            // Hop while walking
+            if (playerOnFloor && currentTime - lastMoveTime > MOVE_COOLDOWN) {
+                addSqueezeAnimation();
+                playerVelocity.y = JUMP_HEIGHT;
+                if (!soundManager.isMuted && !soundPlayed) {
+                    playSound("jump2SFX");
                 }
+                lastMoveTime = currentTime;
             }
-            bikeAccelerating = bikeAcceleration < 1.0;
-        } 
-        else if (bikeBraking && bikeAcceleration > 0) {
-            bikeAcceleration -= 0.04;
-            if (bikeAcceleration <= 0) {
-                bikeAcceleration = 0;
-            }
+            lastMoveDirection.copy(currentMoveDirection);
         }
-        else if (!isMoving && bikeDecelerating && !bikeBraking) {
-            bikeAcceleration -= 0.015;
-            if (bikeAcceleration <= 0) {
-                bikeAcceleration = 0;
-                bikeDecelerating = false;
-            }
-        }
-        bikeCurrentSpeed = bikeMaxSpeed * bikeAcceleration;
-        if (!soundManager.isMuted) {
-            if (bikeCurrentSpeed > 0.5 && !bikeSoundPlaying) {
-                playSound("bikeSFX");
-                bikeSoundPlaying = true;
-            } 
-            else if (bikeCurrentSpeed <= 0.5 && bikeSoundPlaying) {
-                stopSound("bikeSFX");
-                bikeSoundPlaying = false;
-            }
-        }
-    } else {
-        if (bikeSoundPlaying && !soundManager.isMuted) {
-            stopSound("bikeSFX");
-            bikeSoundPlaying = false;
-        }
-    }
-    if (isMoving && (!bikeBraking || !characteronbike)) {
-        const currentSpeed = characteronbike ? bikeCurrentSpeed : walkSpeed;
-        playerVelocity.z = currentMoveDirection.y * currentSpeed;
-        playerVelocity.x = currentMoveDirection.x * currentSpeed;
-        targetRotation = Math.atan2(playerVelocity.z, -playerVelocity.x);
-        if (character.instance && playerOnFloor && !characteronbike && currentTime - lastMoveTime > MOVE_COOLDOWN) {
-            addSqueezeAnimation();
-            playerVelocity.y = JUMP_HEIGHT;
-            if (!soundManager.isMuted && !soundPlayed) {
-                playSound("jump2SFX");
-            }
-            lastMoveTime = currentTime;
-        }
-    } 
-    else if (characteronbike && (bikeDecelerating || bikeBraking) && bikeCurrentSpeed > 0) {
-        playerVelocity.z = lastMoveDirection.y * bikeCurrentSpeed;
-        playerVelocity.x = lastMoveDirection.x * bikeCurrentSpeed;
-    }
-    if (characteronbike && bikeCurrentSpeed > 0.1 && playerOnFloor) {
-        playerVelocity.y = 0.5;
-    }
-    if (characteronbike && bikeAcceleration > 0) {
-        rotateWheels(bikeAcceleration); 
     }
 }
+
+// Delegate brake visuals to BikePhysics
 function applyBrakeVisuals(intensity) {
-    if (!characteronbike || !thebikemesh) return;
-    const tiltAmount = intensity * 0.2;
-    thebikemesh.rotation.z = tiltAmount;
+    bikePhysics.applyBrakeVisuals(intensity);
 }
+
+// Delegate wheel rotation to BikePhysics
 function rotateWheels(speedFactor = 1.0) {
-    const wheelNames = [
-        "bike_wheel", "bike_wheel2",
-        "Wheel_Front", "Wheel_Back",
-        "wheel_front", "wheel_back"
-    ];
-    const speed = Math.sqrt(
-        playerVelocity.x * playerVelocity.x + 
-        playerVelocity.z * playerVelocity.z
-    );
-    const rotationSpeed = speed * 0.025;
-    wheelNames.forEach(name => {
-        const wheel = scene.getObjectByName(name);
-        if (wheel) {
-            wheel.rotation.z -= rotationSpeed;
-        }
-    });
-    if (bikeBraking && bikeAcceleration > 0.1) {
-        applyBrakeVisuals(bikeAcceleration);
-    } else {
-        if (CharacterOnBike) {
-            CharacterOnBike.rotation.x = 0;
-        }
-    }
+    bikePhysics.rotateWheels(playerVelocity);
 }
 let secretfound = false;
 function checkSecretFound() {
@@ -3594,8 +2324,7 @@ function checkSecretFound() {
     }, 5000);
  }
 }
-modalExitButton.addEventListener('click', hideModal);
-phoneExitButton.addEventListener('click', hidePhone);
+// Modal and phone exit button listeners are in UIManager.js
 window.addEventListener('resize', HandleResize); 
 window.addEventListener('click', onClick); 
 window.addEventListener( 'pointermove', onPointerMove );  
@@ -3603,45 +2332,332 @@ window.addEventListener("keydown", onKeyDown);
 window.addEventListener("keyup", onKeyUp);
 document.addEventListener('keydown', onKeyDown);
 document.addEventListener('keyup', onKeyUp);
+
+// FPS counter variables
+let frameCount = 0;
+let lastFpsUpdate = performance.now();
+const fpsElement = document.getElementById('fps-counter');
+let showFps = false;
+
+// FPS limiting variables
+let targetFps = 60;
+let fpsInterval = 1000 / 60;
+let lastFrameTime = performance.now();
+
+// Settings panel functionality
+const settingsButton = document.getElementById('settings-button');
+const settingsPanel = document.getElementById('settings-panel');
+const muteToggle = document.getElementById('mute-toggle');
+const fpsToggle = document.getElementById('fps-toggle');
+const fpsLimitSelect = document.getElementById('fps-limit');
+const shadowQualitySelect = document.getElementById('shadow-quality');
+
+settingsButton.addEventListener('click', () => {
+    settingsPanel.classList.toggle('hidden');
+    resetAllKeys(); // Stop movement when opening settings
+});
+
+// Mute toggle
+muteToggle.addEventListener('change', (e) => {
+    e.stopPropagation();
+    if (e.target.checked) {
+        soundManager.mute();
+    } else {
+        soundManager.unmute();
+    }
+});
+
+// Prevent click events on mute toggle from propagating
+muteToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+});
+
+fpsToggle.addEventListener('change', (e) => {
+    showFps = e.target.checked;
+    if (showFps) {
+        fpsElement.classList.remove('hidden');
+    } else {
+        fpsElement.classList.add('hidden');
+    }
+});
+
+// FPS limit setting
+fpsLimitSelect.addEventListener('change', (e) => {
+    const value = parseInt(e.target.value);
+    if (value === 0) {
+        targetFps = 0;  // Unlimited
+        fpsInterval = 0;
+    } else {
+        targetFps = value;
+        fpsInterval = 1000 / value;
+    }
+    resetAllKeys(); // Stop movement when changing FPS
+});
+// Reset keys when clicking on FPS select
+fpsLimitSelect.addEventListener('focus', resetAllKeys);
+fpsLimitSelect.addEventListener('mousedown', resetAllKeys);
+
+// Shadow quality settings
+let currentShadowQuality = 'normal';
+
+// Function to reset shadows to selective mode (not all objects)
+function resetSelectiveShadows() {
+    const shadowCasters = ['Character', 'Character_sit', 'Character_dance', 'Character_bike', 
+        'pet_on_character', 'the_bike', 'bike', 'frog', 'crow', 'dove', 'duck', 'panda', 'grimace',
+        'building', 'tree', 'lamp', 'bench', 'table', 'chair', 'wheel'];
+    const noShadowObjects = ['ground', 'floor', 'road', 'grass', 'sky', 'water', 'decal', 
+        'particle', 'light', 'helper', 'collider', 'trigger'];
+    
+    scene.traverse((obj) => {
+        if (obj.isMesh) {
+            const nameLower = obj.name.toLowerCase();
+            const parentNameLower = obj.parent?.name?.toLowerCase() || '';
+            
+            const shouldCastShadow = shadowCasters.some(s => 
+                nameLower.includes(s.toLowerCase()) || parentNameLower.includes(s.toLowerCase())
+            );
+            const shouldNotCastShadow = noShadowObjects.some(s => 
+                nameLower.includes(s) || parentNameLower.includes(s)
+            );
+            
+            obj.castShadow = shouldCastShadow && !shouldNotCastShadow;
+            obj.receiveShadow = !shouldNotCastShadow;
+        }
+    });
+    
+    // ENSURE ground NEVER receives shadows (even after quality changes)
+    if (ground) ground.receiveShadow = false;
+}
+
+// Shadow quality dropdown
+shadowQualitySelect.addEventListener('change', (e) => {
+    const quality = e.target.value;
+    currentShadowQuality = quality;
+    resetAllKeys(); // Stop movement when changing shadow quality
+    
+    // Dispose old shadow map first
+    if (sun.shadow.map) {
+        sun.shadow.map.dispose();
+        sun.shadow.map = null;
+    }
+    
+    switch (quality) {
+        case 'low':
+            // Low quality - for mobile/low-end devices
+            renderer.shadowMap.type = THREE.BasicShadowMap;
+            renderer.setPixelRatio(0.5);  // Lower pixel ratio for performance
+            sun.shadow.mapSize.width = 512;
+            sun.shadow.mapSize.height = 512;
+            sun.shadow.camera.left = -200;
+            sun.shadow.camera.right = 200;
+            sun.shadow.camera.top = 200;
+            sun.shadow.camera.bottom = -200;
+            sun.shadow.camera.near = 10;
+            sun.shadow.camera.far = 400;
+            sun.shadow.bias = -0.003;
+            sun.shadow.normalBias = 0.03;
+            sun.shadow.radius = 1;
+            shadowUpdateInterval = 5;  // Update every 5 frames for performance
+            // Reset shadows to selective mode
+            resetSelectiveShadows();
+            break;
+            
+        case 'normal':
+            // Normal quality - balanced performance
+            renderer.shadowMap.type = THREE.BasicShadowMap;
+            renderer.setPixelRatio(0.7);  // Balanced pixel ratio
+            sun.shadow.mapSize.width = 1024;
+            sun.shadow.mapSize.height = 1024;
+            sun.shadow.camera.left = -200;
+            sun.shadow.camera.right = 200;
+            sun.shadow.camera.top = 200;
+            sun.shadow.camera.bottom = -200;
+            sun.shadow.camera.near = 10;
+            sun.shadow.camera.far = 400;
+            sun.shadow.bias = -0.001;
+            sun.shadow.normalBias = 0.02;
+            sun.shadow.radius = 1;
+            shadowUpdateInterval = 3;  // Update every 3 frames
+            // Reset shadows to selective mode
+            resetSelectiveShadows();
+            break;
+            
+        case 'high':
+            // High quality - soft shadows
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.setPixelRatio(1.0);  // Higher pixel ratio for better quality
+            sun.shadow.mapSize.width = 2048;
+            sun.shadow.mapSize.height = 2048;
+            sun.shadow.camera.left = -200;
+            sun.shadow.camera.right = 200;
+            sun.shadow.camera.top = 200;
+            sun.shadow.camera.bottom = -200;
+            sun.shadow.camera.near = 10;
+            sun.shadow.camera.far = 400;
+            sun.shadow.bias = -0.0005;
+            sun.shadow.normalBias = 0.01;
+            sun.shadow.radius = 1.5;
+            shadowUpdateInterval = 2;  // Update every 2 frames
+            // Reset shadows to selective mode
+            resetSelectiveShadows();
+            break;
+            
+        case 'ultra':
+            // Ultra quality - soft shadows with high blur for high-end desktops
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.setPixelRatio(1.5);  // Maximum pixel ratio for crisp display
+            sun.shadow.mapSize.width = 4096;
+            sun.shadow.mapSize.height = 4096;
+            sun.shadow.camera.left = -200;
+            sun.shadow.camera.right = 200;
+            sun.shadow.camera.top = 200;
+            sun.shadow.camera.bottom = -200;
+            sun.shadow.camera.near = 10;
+            sun.shadow.camera.far = 400;
+            sun.shadow.bias = -0.0002;
+            sun.shadow.normalBias = 0.02;
+            sun.shadow.radius = 4;  // Higher blur for soft shadow edges
+            shadowUpdateInterval = 1;  // Update EVERY frame for smooth shadows
+            // Enable shadows on ALL objects for Ultra quality (except ground)
+            scene.traverse((obj) => {
+                if (obj.isMesh) {
+                    obj.castShadow = true;
+                    obj.receiveShadow = true;
+                }
+            });
+            // ALWAYS protect ground from receiving shadows
+            if (ground) ground.receiveShadow = false;
+            break;
+    }
+    
+    // Update shadow camera projection
+    sun.shadow.camera.updateProjectionMatrix();
+    
+    // Force shadow map recreation
+    renderer.shadowMap.needsUpdate = true;
+});
+// Reset keys when clicking on Shadow quality select
+shadowQualitySelect.addEventListener('focus', resetAllKeys);
+shadowQualitySelect.addEventListener('mousedown', resetAllKeys);
+
+// Close settings panel when clicking outside
+document.addEventListener('click', (e) => {
+    if (!settingsPanel.contains(e.target) && !settingsButton.contains(e.target)) {
+        settingsPanel.classList.add('hidden');
+    }
+});
+
+// Reset keys when window loses focus (prevents stuck movement)
+window.addEventListener('blur', resetAllKeys);
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) resetAllKeys();
+});
+
+// Performance optimization variables
+let shadowUpdateCounter = 0;
+let shadowUpdateInterval = 3;  // Update shadows every N frames (adjusted by quality)
+let lastPointerX = 0;
+let lastPointerY = 0;
+let pointerMoved = false;
+let lastAnimateTime = performance.now();
+let deltaTime = 0.016;  // Default to ~60fps
+const TARGET_DELTA = 1/60;  // Target 60fps delta for normalization
+
 function animate() {
+    requestAnimationFrame(animate);
+    
+    // FPS limiting
+    if (targetFps > 0) {
+        const now = performance.now();
+        const elapsed = now - lastFrameTime;
+        if (elapsed < fpsInterval) {
+            return;  // Skip this frame
+        }
+        lastFrameTime = now - (elapsed % fpsInterval);
+    }
+
+    // FPS calculation (only when enabled)
+    if (showFps) {
+        frameCount++;
+        const now = performance.now();
+        if (now - lastFpsUpdate >= 1000) {
+            const fps = Math.round(frameCount * 1000 / (now - lastFpsUpdate));
+            if (fpsElement) fpsElement.textContent = `FPS: ${fps}`;
+            frameCount = 0;
+            lastFpsUpdate = now;
+        }
+    }
+
+    // Calculate delta time for frame-rate independent movement
+    const currentTime = performance.now();
+    deltaTime = Math.min((currentTime - lastAnimateTime) / 1000, 0.05);  // Cap at 50ms to prevent huge jumps (min 20fps)
+    lastAnimateTime = currentTime;
+
+    // Update shadows only every N frames (interval depends on quality setting)
+    shadowUpdateCounter++;
+    if (shadowUpdateCounter >= shadowUpdateInterval) {
+        renderer.shadowMap.needsUpdate = true;
+        shadowUpdateCounter = 0;
+    }
+
+    // Sync game state with gameLogic
+    gameLogic.syncState({
+      characteronbike,
+      frommixue,
+      fromchatime,
+      frommcdo,
+      camflip,
+      itemapple,
+      itemicecream,
+      itemmilktea,
+      itemburger
+    });
+
     handleMovement(); 
     updatePlayer();
-    checkSecretFound(); 
+    gameLogic.checkSecretFound();
+    
+    // Update secretfound from gameLogic
+    const gameState = gameLogic.getState();
+    if (gameState.secretfound) secretfound = true;
+    
+    // Camera follow - delegate to CameraController
     if(character.instance) {
-        const targetCameraPosition = new THREE.Vector3(
-            character.instance.position.x + cameraOffset.x, 
-            cameraOffset.y, 
-            character.instance.position.z + cameraOffset.z
-        );
-        camera.position.copy(targetCameraPosition);
-        camera.lookAt(
-            character.instance.position.x,
-            camera.position.y - 40,
-            character.instance.position.z
-        );
+        cameraController.followCharacter(character.instance.position);
     }
-raycaster.setFromCamera(pointer, camera);
-    const intersects = raycaster.intersectObjects(intersectObjects);
-    if (intersects.length > 0) {
-        document.body.style.cursor = 'pointer';
-        if (intersects[0].object.userData.clickName) {
-            intersectObject = intersects[0].object.userData.clickName;
-        } 
-        else if (intersects[0].object.parent) {
-            intersectObject = intersects[0].object.parent.name;
-        }
-        else {
-            intersectObject = intersects[0].object.name;
-        }
-    } else {
-        document.body.style.cursor = 'default';
-        intersectObject = "";
+
+    // Optimized raycasting - only when pointer moves
+    if (pointer.x !== lastPointerX || pointer.y !== lastPointerY) {
+        lastPointerX = pointer.x;
+        lastPointerY = pointer.y;
+        pointerMoved = true;
     }
+    
+    if (pointerMoved) {
+        raycaster.setFromCamera(pointer, camera);
+        const intersects = raycaster.intersectObjects(intersectObjects, false);  // false = no recursive
+        if (intersects.length > 0) {
+            document.body.style.cursor = 'pointer';
+            if (intersects[0].object.userData.clickName) {
+                intersectObject = intersects[0].object.userData.clickName;
+            } 
+            else if (intersects[0].object.parent) {
+                intersectObject = intersects[0].object.parent.name;
+            }
+            else {
+                intersectObject = intersects[0].object.name;
+            }
+        } else {
+            document.body.style.cursor = 'default';
+            intersectObject = "";
+        }
+        pointerMoved = false;
+    }
+
     renderer.render(scene, camera);
-    requestAnimationFrame(animate);
 }
 
 // Initialize sound manager
 soundManager.init();
 
-animate();
+// Defer animation start until after assets load (done in loader.load success callback)

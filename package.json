@@ -1,0 +1,81 @@
+{
+  "name": "franzen-city",
+  "version": "1.2.9",
+  "description": "Franzen City - 3D Web Game Desktop Application",
+  "main": "electron/main.js",
+  "homepage": "./",
+  "author": "Franzen City",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "@electron/packager": "^19.0.1",
+    "builder-util": "^26.0.11",
+    "electron": "latest",
+    "electron-builder": "^26.0.12",
+    "electron-is-dev": "latest",
+    "imagemin": "^9.0.1",
+    "imagemin-optipng": "^8.0.0"
+  },
+  "build": {
+    "appId": "com.franzen.city",
+    "productName": "Franzen City",
+    "directories": {
+      "buildResources": "media",
+      "output": "dist"
+    },
+    "asar": false,
+    "compression": "store",
+    "removePackageScripts": true,
+    "files": [
+      "index.html",
+      "main.js",
+      "style.css",
+      "layout.tsx",
+      "franzencity(optimize).glb",
+      "media/**",
+      "!media_backup/**",
+      "sfx/**",
+      "!sfx_backup/**",
+      "js/**",
+      "electron/**",
+      "!**/*.map",
+      "!**/*.ts",
+      "!**/*.md",
+      "!**/LICENSE*",
+      "!**/.git*"
+    ],
+    "win": {
+      "icon": "media/icon-525.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Franzen City",
+      "installerIcon": "media/icon-525.ico",
+      "uninstallerIcon": "media/icon-525.ico",
+      "installerHeaderIcon": "media/icon-525.ico"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.exe"
+    }
+  }
+}
