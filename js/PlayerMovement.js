@@ -45,7 +45,7 @@ export class PlayerMovement {
     // Callbacks
     this.onCameraFlip = null;
     this.onCameraFlip2 = null;
-    this.onGOcity = null;
+    this.onGOmain = null;
     this.onAddSqueezeAnimation = null;
     this.onPlaySound = null;
     this.soundManager = null;
@@ -64,10 +64,10 @@ export class PlayerMovement {
   /**
    * Set callbacks for external functions
    */
-  setCallbacks({ onCameraFlip, onCameraFlip2, onGOcity, onAddSqueezeAnimation, onPlaySound, soundManager }) {
+  setCallbacks({ onCameraFlip, onCameraFlip2, onGOmain, onAddSqueezeAnimation, onPlaySound, soundManager }) {
     this.onCameraFlip = onCameraFlip;
     this.onCameraFlip2 = onCameraFlip2;
-    this.onGOcity = onGOcity;
+    this.onGOmain = onGOmain;
     this.onAddSqueezeAnimation = onAddSqueezeAnimation;
     this.onPlaySound = onPlaySound;
     this.soundManager = soundManager;
@@ -127,7 +127,7 @@ export class PlayerMovement {
     
     // Respawn if fallen
     if (this.character.instance.position.y < -20) {
-      if (this.onGOcity) this.onGOcity();
+      if (this.onGOmain) this.onGOmain();
       return;
     }
     

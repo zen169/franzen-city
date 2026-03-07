@@ -38,6 +38,9 @@ export class BikePhysics {
     // Player velocity reference
     this.playerVelocity = new THREE.Vector3(0, 0, 0);
     this.targetRotation = 0;
+    
+    // Cached wheel mesh references (lazy-filled)
+    this._wheelCache = null;
   }
 
   /**
@@ -47,6 +50,7 @@ export class BikePhysics {
     this.scene = scene;
     this.thebikemesh = thebikemesh;
     this.CharacterOnBike = CharacterOnBike;
+    this._wheelCache = null; // Invalidate wheel cache
   }
 
   /**
@@ -64,6 +68,7 @@ export class BikePhysics {
   setBikeMesh(thebikemesh, CharacterOnBike) {
     this.thebikemesh = thebikemesh;
     this.CharacterOnBike = CharacterOnBike;
+    this._wheelCache = null; // Invalidate wheel cache
   }
 
   /**
@@ -204,18 +209,26 @@ export class BikePhysics {
   }
 
   /**
-   * Rotate bike wheels based on speed
-   * @param {THREE.Vector3} playerVelocity - Current player velocity
-   * @param {number} dt - Delta time multiplier (1.0 at 60fps)
+   * Build wheel cache from scene (lazy, one-time lookup)
    */
-  rotateWheels(playerVelocity, dt = 1) {
-    if (!this.scene) return;
-    
-    const wheelNames = [
+  _cacheWheels() {
+    const names = [
       "bike_wheel", "bike_wheel2",
       "Wheel_Front", "Wheel_Back",
       "wheel_front", "wheel_back"
     ];
+    this._wheelCache = [];
+    for (let i = 0; i < names.length; i++) {
+      const w = this.scene.getObjectByName(names[i]);
+      if (w) this._wheelCache.push(w);
+    }
+  }
+
+  rotateWheels(playerVelocity, dt = 1) {
+    if (!this.scene) return;
+    
+    // Lazy-cache wheel refs (avoids 6x getObjectByName per frame)
+    if (!this._wheelCache) this._cacheWheels();
     
     const speed = Math.sqrt(
       playerVelocity.x * playerVelocity.x +
@@ -224,12 +237,9 @@ export class BikePhysics {
     
     const rotationSpeed = speed * 0.025 * dt;
     
-    wheelNames.forEach(name => {
-      const wheel = this.scene.getObjectByName(name);
-      if (wheel) {
-        wheel.rotation.z -= rotationSpeed;
-      }
-    });
+    for (let i = 0; i < this._wheelCache.length; i++) {
+      this._wheelCache[i].rotation.z -= rotationSpeed;
+    }
     
     // Apply brake visuals
     if (this.bikeBraking && this.bikeAcceleration > 0.1) {

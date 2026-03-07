@@ -3,26 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Franzen City</title>
-
-        <link
-      rel="icon"
-      type="image/png"
-      href="./media/favicon-96x96.png"
-      sizes="175x175"
-      />
-      <link rel="icon" type="image/svg+xml" href="./media/favicon.svg" />
-    <link rel="shortcut icon" href="./media/favicon.ico" />
-    <link
-      rel="apple-touch-icon"
-      sizes="180x180"
-      href="./media/apple-touch-icon.png"
-    />
-    <meta name="language" content="English" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="/media/og-image.webp" />
-    <link rel="manifest" href="./media/site.webmanifest" />
+    <title id="page-title">Franzen City</title>
+    <link rel="shortcut icon" href="./media/icon-525.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -42,60 +24,204 @@
   <body class="light-theme">
             <div id="fps-counter" class="hidden">FPS: 0</div>
             
-            <!-- Settings Button and Panel -->
-            <div id="settings-button">⚙</div>
-            <div id="settings-panel" class="hidden">
-                <div class="settings-header">Settings</div>
-                <div class="settings-option">
-                    <label for="mute-toggle">Mute Sound</label>
-                    <input type="checkbox" id="mute-toggle">
-                </div>
-                <div class="settings-option">
-                    <label for="fps-toggle">Show FPS</label>
-                    <input type="checkbox" id="fps-toggle">
-                </div>
-                <div class="settings-option">
-                    <label for="fps-limit">FPS Limit</label>
-                    <select id="fps-limit">
-                        <option value="0">Unlimited</option>
-                        <option value="60" selected>60 FPS</option>
-                        <option value="30">30 FPS</option>
-                    </select>
-                </div>
-                <div class="settings-option">
-                    <label for="shadow-quality">Shadow Quality</label>
-                    <select id="shadow-quality">
-                        <option value="low">Low (Mobile)</option>
-                        <option value="normal" selected>Normal</option>
-                        <option value="high">High</option>
-                        <option value="ultra">Ultra (Desktop)</option>
-                    </select>
+            <!-- Pause Menu Overlay -->
+            <div id="pause-overlay" class="hidden">
+                <div id="pause-menu">
+                    <!-- Page: Pause (Main) -->
+                    <div class="pause-page active" data-page="pause">
+                        <div class="pause-title">PAUSE</div>
+                        <div class="pause-buttons">
+                            <button class="pause-btn" id="btn-resume">RESUME</button>
+                            <button class="pause-btn" id="btn-restart">RESTART</button>
+                            <button class="pause-btn" id="btn-settings">SETTINGS</button>
+                            <button class="pause-btn" id="btn-about">ABOUT</button>
+                            <button class="pause-btn" id="btn-exit">EXIT</button>
+                        </div>
+                    </div>
+
+                    <!-- Page: Settings -->
+                    <div class="pause-page" data-page="settings">
+                        <div class="pause-title">SETTINGS</div>
+                        <div class="pause-content">
+                            <div class="pause-option">
+                                <span>Sound</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="sfx-toggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="pause-option">
+                                <span>Music</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="music-toggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="pause-option">
+                                <span>Fullscreen</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="fullscreen-toggle">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <button class="pause-btn" id="btn-graphics">GRAPHICS</button>
+                            <button class="pause-btn" id="btn-controls">CONTROLS</button>
+                            <button class="pause-btn" id="btn-content-pack">SELECT CONTENT PACK</button>
+                            <div id="electron-settings" style="display:none;">
+                                <button class="pause-btn" id="devtools-btn">DEV TOOLS</button>
+                            </div>
+                        </div>
+                        <button class="pause-btn back-btn" id="btn-settings-back">BACK</button>
+                    </div>
+
+                    <!-- Page: Graphics -->
+                    <div class="pause-page" data-page="graphics">
+                        <div class="pause-title">GRAPHICS</div>
+                        <div class="pause-content">
+                            <div class="pause-option">
+                                <span>Dark Mode</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="pm-dark-mode">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="pause-option">
+                                <span>Show FPS</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="pm-fps-toggle">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="pause-option">
+                                <span>Performance Mode</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="pm-performance-mode">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="pause-option">
+                                <span>Shadow</span>
+                                <select id="pm-shadow-quality">
+                                    <option value="low">Low</option>
+                                    <option value="normal" selected>Normal</option>
+                                    <option value="high">High</option>
+                                    <option value="ultra">Ultra</option>
+                                </select>
+                            </div>
+                            <div class="pause-option">
+                                <span>Quality</span>
+                                <select id="pm-render-quality">
+                                    <option value="0.5">Low</option>
+                                    <option value="0.7" selected>Normal</option>
+                                    <option value="1.0">High</option>
+                                    <option value="1.5">Ultra</option>
+                                </select>
+                            </div>
+                            <div class="pause-option">
+                                <span>FPS Limit</span>
+                                <select id="pm-fps-limit">
+                                    <option value="0">Unlimited</option>
+                                    <option value="60" selected>60 FPS</option>
+                                    <option value="30">30 FPS</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="pause-btn back-btn" id="btn-graphics-back">BACK</button>
+                    </div>
+
+                    <!-- Page: Controls -->
+                    <div class="pause-page" data-page="controls">
+                        <div class="pause-title">CONTROLS</div>
+                        <div class="pause-content controls-scroll">
+                            <div class="control-row">
+                                <span>UP</span>
+                                <button class="key-bind" data-action="up">W</button>
+                            </div>
+                            <div class="control-row">
+                                <span>DOWN</span>
+                                <button class="key-bind" data-action="down">S</button>
+                            </div>
+                            <div class="control-row">
+                                <span>LEFT</span>
+                                <button class="key-bind" data-action="left">A</button>
+                            </div>
+                            <div class="control-row">
+                                <span>RIGHT</span>
+                                <button class="key-bind" data-action="right">D</button>
+                            </div>
+                            <div class="control-row">
+                                <span>JUMP</span>
+                                <button class="key-bind" data-action="jump">SPACE</button>
+                            </div>
+                            <div class="control-row">
+                                <span>SIT</span>
+                                <button class="key-bind" data-action="sit">C</button>
+                            </div>
+                            <div class="control-row">
+                                <span>ROTATE</span>
+                                <button class="key-bind" data-action="rotate">R</button>
+                            </div>
+                            <div class="control-row">
+                                <span>TALK</span>
+                                <button class="key-bind" data-action="talk">T</button>
+                            </div>
+                            <div class="control-row">
+                                <span>GET</span>
+                                <button class="key-bind" data-action="get">G</button>
+                            </div>
+                            <div class="control-row">
+                                <span>OPEN</span>
+                                <button class="key-bind" data-action="open">O</button>
+                            </div>
+                            <div class="control-row">
+                                <span>TIME</span>
+                                <button class="key-bind" data-action="time">F5</button>
+                            </div>
+                            <div class="control-row">
+                                <span>FLIP</span>
+                                <button class="key-bind" data-action="flip">F2</button>
+                            </div>
+                            <div class="control-row">
+                                <span>SPAWN</span>
+                                <button class="key-bind" data-action="spawn">F4</button>
+                            </div>
+                            <div class="control-row">
+                                <span>ZOOM IN</span>
+                                <button class="key-bind" data-action="zoom_in">V</button>
+                            </div>
+                            <div class="control-row">
+                                <span>ZOOM OUT</span>
+                                <button class="key-bind" data-action="zoom_out">Z</button>
+                            </div>
+                            <div class="control-row">
+                                <span>REMOVE WALL</span>
+                                <button class="key-bind" data-action="remove_wall">F6</button>
+                            </div>
+                            <div class="control-row">
+                                <span>SCREENSHOT</span>
+                                <button class="key-bind" data-action="screenshot">F3</button>
+                            </div>
+                        </div>
+                        <button class="pause-btn back-btn" id="btn-controls-back">BACK</button>
+                    </div>
+
+                    <!-- Page: About -->
+                    <div class="pause-page" data-page="about">
+                        <div class="pause-title">ABOUT</div>
+                        <div class="pause-content about-content" id="about-content">
+                            <!-- Content will be populated from config or default -->
+                        </div>
+                        <button class="pause-btn back-btn" id="btn-about-back">BACK</button>
+                    </div>
                 </div>
             </div>
             
             <!-- What's New Popup -->
             <div id="whats-new-overlay" class="hidden"></div>
             <div id="whats-new-panel" class="hidden">
-                <div class="whats-new-header">What's New in Franzen City v1.2.9</div>
-                <div class="whats-new-content">
-                    <div class="whats-new-version"> v1.2.0 - v1.2.9</div>
-                    <div class="whats-new-item">🎮 <strong>Desktop App</strong> - Standalone Electron application</div>
-                    <div class="whats-new-item">🔃 <strong>Loading Bar</strong> - Visual progress with file details</div>
-                    <div class="whats-new-item">⚙️ <strong>Settings Panel</strong> - Shadow quality & FPS controls</div>
-                    <div class="whats-new-item">🔊 <strong>Better Audio</strong> - 3x louder, looping music</div>
-                    <div class="whats-new-item">🖼️ <strong>WebP Images</strong> - Faster loading times</div>
-                    <div class="whats-new-item">⚡ <strong>Optimizations</strong> - GPU warm-up, bug fixes, performance</div>
-                    <div class="whats-new-item">🤚 <strong>New Cursor</strong> - Snow-themed custom cursor</div>
-                    
-                    <div class="whats-new-version"> v1.0.0 - v1.1.0</div>
-                    <div class="whats-new-item">🏢 <strong>3 Buildings</strong> - Mixue, Chatime, McDonald's</div>
-                    <div class="whats-new-item">🎵 <strong>Sound Effects</strong> - Ambient, music, interactions</div>
-                    <div class="whats-new-item">🚲 <strong>Bike Riding</strong> - Ride around the city</div>
-                    <div class="whats-new-item">🐸 <strong>Pets & Animals</strong> - Frog, dove, crow, duck & more</div>
-                    <div class="whats-new-item">☀️ <strong>Day/Night Cycle</strong> - Dynamic lighting system</div>
-                    <div class="whats-new-item">📱 <strong>Interactive Objects</strong> - Phones, notes, secrets</div>
-                    <div class="whats-new-item">💃 <strong>Dancing</strong> - Play tapes to dance!</div>
-                    <div class="whats-new-item">🔐 <strong>Hidden Secrets</strong> - Find all collectibles</div>
+                <div class="whats-new-header" id="whats-new-header">What's New</div>
+                <div class="whats-new-content" id="whats-new-content">
+                    <!-- Content will be populated from config.json -->
                 </div>
                 <button id="whats-new-close" class="whats-new-close-btn">Got it!</button>
             </div>
@@ -104,7 +230,43 @@
                 <canvas id="experience-canvas"></canvas>
             </div>
 
-<!-- Loading Screen -->
+<!-- Content Pack Selection Screen (hidden by default, shown only if no content pack is found) -->
+<div class="content-pack-screen hidden" id="contentPackScreen">
+  <div class="content-pack-container">
+    <div class="content-pack-icon">📦</div>
+    <h1 class="content-pack-title">The Data of Your Game</h1>
+    <p class="content-pack-subtitle">Select a Content Pack to play</p>
+    
+    <div class="content-pack-info">
+      <p>A content pack contains:</p>
+      <ul>
+        <li>📄 config.json - Game settings</li>
+        <li>🏙️ 3D models (places, characters)</li>
+        <li>📸 Photos & media</li>
+        <li>🎵 Music & sounds</li>
+      </ul>
+    </div>
+    
+    <button class="content-pack-button" id="selectContentPackBtn">
+      📁 Select Content Pack Folder
+    </button>
+    
+    <div class="content-pack-error hidden" id="contentPackError">
+      <span class="error-icon">⚠️</span>
+      <span class="error-text" id="contentPackErrorText">Error loading content pack</span>
+    </div>
+    
+    <div class="content-pack-status hidden" id="contentPackStatus">
+      <div class="status-icon">✓</div>
+      <div class="status-text">
+        <span id="contentPackName">Content Pack</span>
+        <span id="contentPackVersion">v1.0.0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Screen (visible by default, shows Start button first) -->
 <div class="loading-screen" id="loadingScreen">
   <div class="loading-content">
     <div class="loading-text">Loading...</div>
@@ -117,26 +279,26 @@
   <div class="center-container">
     <button class="enter-button">Start!</button>
   </div>
-  <div class="instructions-container">
-    <div class="instructions-title">CONTROLS</div>
-    <div class="instructions-list">
-      <div class="instruction-item">WASD - Move character</div>
-      <div class="instruction-item">Space - Jump</div>
-      <div class="instruction-item">Mouse - Click objects to interact</div>
-      <div class="instruction-item">C - Sit down / Stand up</div>
-      <div class="instruction-item">Z/V - Zoom in / Zoom out camera</div>
-    </div>
-  </div>
 </div>
 
     <!-- Login Screen (add this after the loading screen div) -->
 <div class="login-screen hidden" id="loginScreen">
   <div class="login-container">
-    <h1 class="login-title">Welcome to Franzen City</h1>
+    <h1 class="login-title" id="login-title">Welcome</h1>
     
     <div class="login-form">
-      <input type="text" class="login-input" id="name" placeholder="name">
-      <input type="password" class="login-input" id="password" placeholder="Password">
+      <div class="input-wrapper">
+        <input type="text" class="login-input" id="name" placeholder=" ">
+        <label class="floating-label" for="name">Name</label>
+      </div>
+      <div class="input-wrapper">
+        <input type="password" class="login-input" id="password" placeholder=" ">
+        <label class="floating-label" for="password">Password</label>
+        <button type="button" class="password-toggle" id="passwordToggle" title="Show password">
+          <svg class="eye-icon eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="eye-icon eye-closed hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        </button>
+      </div>
       <div class="login-buttons">
         <button class="login-button" id="loginButton">Login</button>
         <button class="guest-button" id="guestButton">Continue as Guest</button>
@@ -145,10 +307,44 @@
     </div>
   </div>
 </div>
+
+<!-- Character Selection Screen -->
+<div class="character-screen hidden" id="characterScreen">
+  <div class="character-container">
+    <button class="character-back-btn" id="characterBackBtn">Back</button>
+    <h1 class="character-title">Select Character</h1>
+    
+    <div class="character-nav">
+      <button class="character-nav-btn" id="prevCharacterBtn">◀</button>
+      
+      <div class="character-card-wrapper">
+        <div class="character-card" id="characterCard">
+          <!-- Character portrait image -->
+          <img class="character-portrait" id="characterPortrait" src="" alt="Character Portrait">
+          <!-- Black and white image (shown on hover) -->
+          <img class="character-portrait-bw" id="characterPortraitBW" src="" alt="Character Portrait BW">
+          <!-- Character name at bottom -->
+          <div class="character-name-overlay" id="characterName">Character</div>
+          
+          <!-- 3D preview (shown on hover) -->
+          <div class="character-3d-preview" id="character3dPreview">
+            <canvas id="characterPreviewCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+      
+      <button class="character-nav-btn" id="nextCharacterBtn">▶</button>
+    </div>
+    
+    <div class="character-dots" id="characterDots"></div>
+    
+    <button class="character-continue-btn" id="characterContinueBtn">Continue</button>
+  </div>
+</div>
     
 <div class="title-screen hidden" id="titleScreen">
   <div class="title-image-container">
-    <img src="media/franzentitle.webp" alt="FRANZEN CITY" class="title-image">
+    <img src="media/franzentitle.webp" alt="Franzen City" class="title-image">
   </div>
 </div>
 
@@ -156,9 +352,56 @@
 <div class="fade-overlay" id="fadeOverlay"></div>
     <div class="subtitle hidden">Subtitle text</div>
 
+<!-- Dialogue proximity indicator -->
+<div id="dialogue-indicator" class="dialogue-indicator hidden">
+    <span class="dialogue-indicator-key">T</span>
+    <span class="dialogue-indicator-label">Talk</span>
+</div>
+
+<!-- Task proximity indicator -->
+<div id="task-indicator" class="dialogue-indicator hidden">
+    <span class="dialogue-indicator-key">G</span>
+    <span class="dialogue-indicator-label">Get</span>
+</div>
+
+<!-- Interact proximity indicator -->
+<div id="interact-indicator" class="dialogue-indicator hidden">
+    <span class="dialogue-indicator-key">O</span>
+    <span class="dialogue-indicator-label">Open</span>
+</div>
+
+<!-- Task Requirements Panel -->
+<div id="task-overlay" class="task-overlay hidden"></div>
+<div id="task-panel" class="task-panel hidden">
+    <div class="task-header">
+        <h2 id="task-title" class="task-title">Requirements</h2>
+        <button id="task-close-btn" class="task-close-btn">✕</button>
+    </div>
+    <div id="task-list" class="task-list"></div>
+    <button id="task-complete-btn" class="task-complete-btn" disabled>Complete</button>
+</div>
+
+<!-- Dialogue System -->
+<div id="dialogue-overlay" class="dialogue-overlay hidden"></div>
+<div id="dialogue-container" class="dialogue-container hidden">
+    <!-- Speech bubble history (upper area) -->
+    <div id="dialogue-bubbles" class="dialogue-bubbles"></div>
+    <!-- Bottom panel with portrait on top -->
+    <img id="dialogue-portrait" class="dialogue-portrait" src="" alt="Character Portrait">
+    <div class="dialogue-bottom-panel">
+        <div id="dialogue-speaker" class="dialogue-speaker"></div>
+        <div id="dialogue-text" class="dialogue-text"></div>
+        <div id="dialogue-choices" class="dialogue-choices hidden"></div>
+        <div id="dialogue-continue-hint" class="dialogue-continue-hint">Press Enter to continue...</div>
+    </div>
+</div>
+
 <!-- Modal background overlay -->
 <div class="modal-bg-overlay hidden"></div>
 <div class="modal hidden">
+    <button class="modal-exit-button">×</button>
+    <button class="modal-prev-button" style="display:none;">◀</button>
+    <button class="modal-next-button" style="display:none;">▶</button>
     <div class="modal-wrapper">
         <div class="modal-header">
             <h1 class="modal-title">note</h1>
@@ -167,9 +410,6 @@
         <div class="modal-content-wrapper">
             <div class="modal-note">Lorem ipsum dolor sit amet consectetur adipisicing elit. Id sed quo ipsa saepe facere animi omnis placeat eos minima repellendus in pariatur, molestiae, assumenda debitis laudantium obcaecati neque itaque! Recusandae?
                 </div>
-                <div class="modal-footer">
-            <button class="modal-exit-button">Exit</button>
-        </div>
             </div>
         </div>
     </div>
@@ -178,6 +418,12 @@
 <!-- Replace all the phone sections with this single reusable structure -->
 <!-- Phone background overlay -->
 <div class="phone-bg-overlay hidden"></div>
+
+<!-- Space cinematic overlay -->
+<div class="cinematic-overlay hidden" id="cinematic-overlay">
+    <canvas id="cinematic-stars-canvas"></canvas>
+    <div class="cinematic-text" id="cinematic-text"></div>
+</div>
 
 <!-- Single reusable phone -->
 <div class="phone">

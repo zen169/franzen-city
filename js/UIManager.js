@@ -1,125 +1,25 @@
-// UI Manager Module
+﻿// UI Manager Module
 export class UIManager {
-  constructor(soundManager) {
+  constructor(soundManager, configLoader = null) {
     this.soundManager = soundManager;
+    this.configLoader = configLoader;
     
-    this.modalContent = {
-      "note": {
-        title: "Mixue",
-        theme: "default",
-        content:"We'd always pass, just walk on by,\n" +
-                "With \"next time\" said and hopeful sigh.\n" +
-                "But time would slip, the day would end,\n" +
-                "No Ice Cream date, just plans we'd send.\n\n" +
-                "So when we finally went, I felt light,\n" +
-                "A simple stop, but it felt right.\n" +
-                "We sat, we laughed, forgot the stress,\n" +
-                "A quiet break, a sweet recess.\n\n" +
-                "Some \"us\" time too, with stolen glance,\n" +
-                "And silly smiles when there's a chance\n" +
-                "Hoping no one saw our fun,\n" +
-                "But even if, no harm was done.\n\n" +
-                "A moment small, but filled with grace,\n" +
-                "Just you and me, in this tiny place.\n\n"
-      },
-      "note_two": {
-        title: "Chatime",
-        theme: "purple-theme",
-        content: "We slipped from duties, broke away for a while,\n" +
-                "Just to steal a moment, just to share a smile.\n" +
-                "And then soft, shy, and sweet on the cheek \n" +
-                "A kiss bloomed from a joke we used to speak.\n\n" +
-                "I never thought it would come to be,\n" +
-                "Yet there it was, a spark set free.\n" +
-                "Butterflies fluttered, my heart skipped a beat,\n" +
-                "In that small touch, the moment was complete.\n\n" +
-                "So no, it's not the date I'll keep\n" +
-                "It's the memory of you, running deep.\n" +
-                "A late Valentine, yet nothing missed\n" +
-                "For love began with that cheek kissed twist.\n\n"
-      },
-      "note_three": {
-        title: "McDonald's",
-        theme: "yellow-theme",
-        content: "I'm not so good with fancy lines, \n" +
-                "Or writing poems filled with signs. \n" +
-                "But I can code, create, and play, \n" +
-                "So I built our story in my own way. \n\n" +
-                "You said you want our story kept \n" +
-                "The times we laughed, the nights we slept. \n" +
-                "The hugs, the talks, the little things, \n" +
-                "The joy and calm your presence brings. \n\n" +
-                "So I built a world that we can see, \n" +
-                "A game that holds our history. \n" +
-                "With days and nights, with rain and sun, \n" +
-                "All the times we've shared as one. \n\n" +
-                "You can tap and walk around, \n" +
-                "Hear our songs, and see the ground \n" +
-                "Where we once stood, where we first met \n" +
-                "A place that says, I won't forget. \n\n" +
-                "It's more than play, it's more than fun, \n" +
-                "It shows you that you're still the one. \n" +
-                "Now and later, far or near, \n" +
-                "Our love will always live right here."
-      }
-    };
-
-    this.subtitles = {
-      "subtitle_city": { text: "Franzen city" },
-      "subtitle_mixue": { text: "Mixue/Lipa" },
-      "subtitle_chatime": { text: "Chatime/Lipa" },
-      "subtitle_mcdo": { text: "McDonald's/Lipa" },
-      "subtitle_Compark": { text: "COMING SOON!" },
-      "subtitle_tape": { text: "♪  Love me not  -  Ravyn Lenae  ♪" },
-      "subtitle_tape_two": { text: "♪  A New Kind of Love  -  Frou Frou  ♪" },
-      "subtitle_tape_three": { text: "♪  Bad  -  Wave to earth  ♪" },
-      "subtitle_test": { text: "The mesh is clickable!" },
-      "subtitle_secretfound": { text: "CONGRATULATIONS! You found all the secrets!" },
-      "subtitle_Guest": { text: "you don't have access to this feature" }
-    };
-
-    this.phoneContent = {
-      "Phone_one": {
-        title: "Mixue",
-        date: "April 30, 2025 / Mixue, Lipa",
-        photos: [
-          { src: "./media/mixue/mixue2.webp", fullsize: "./media/mixue/mixue2.webp" },
-          { src: "./media/mixue/mixue2.1.webp", fullsize: "./media/mixue/mixue2.1.webp" },
-          { src: "./media/mixue/mixue2.2.webp", fullsize: "./media/mixue/mixue2.2.webp" },
-          { src: "./media/mixue/mixue2.3.webp", fullsize: "./media/mixue/mixue2.3.webp" }
-        ]
-      },
-      "Phone_two": {
-        title: "Mixue 2",
-        date: "May 14, 2025 / Mixue, Lipa",
-        photos: [
-          { src: "./media/mixue/mixue1.webp", fullsize: "./media/mixue/mixue1.webp" },
-          { src: "./media/mixue/mixue1.1.webp", fullsize: "./media/mixue/mixue1.1.webp" },
-          { src: "./media/mixue/mixue1.2.webp", fullsize: "./media/mixue/mixue1.2.webp" },
-          { src: "./media/mixue/mixue1.3.webp", fullsize: "./media/mixue/mixue1.3.webp" }
-        ]
-      },
-      "Phone_three": {
-        title: "Chatime",
-        date: "February 15, 2025 / Chatime, Lipa",
-        photos: [
-          { src: "./media/chatime/chatime1.webp", fullsize: "./media/chatime/chatime1.webp" },
-          { src: "./media/chatime/chatime1.1.webp", fullsize: "./media/chatime/chatime1.1.webp" },
-          { src: "./media/chatime/chatime1.2.webp", fullsize: "./media/chatime/chatime1.2.webp" },
-          { src: "./media/chatime/chatime1.3.webp", fullsize: "./media/chatime/chatime1.3.webp" }
-        ]
-      },
-      "Phone_four": {
-        title: "Mcdonalds",
-        date: "February 9, 2025 / Mcdonalds, Lipa",
-        photos: [
-          { src: "./media/mcdo/mcdo1.webp", fullsize: "./media/mcdo/mcdo1.webp" },
-          { src: "./media/mcdo/mcdo1.1.webp", fullsize: "./media/mcdo/mcdo1.1.webp" },
-          { src: "./media/mcdo/mcdo1.2.webp", fullsize: "./media/mcdo/mcdo1.2.webp" },
-          { src: "./media/mcdo/mcdo1.3.webp", fullsize: "./media/mcdo/mcdo1.3.webp" }
-        ]
-      }
-    };
+    // All content comes from config - no hardcoded content
+    if (configLoader && configLoader.loaded) {
+      this.modalContent = configLoader.getNotes();
+      this.subtitles = this.formatSubtitles(configLoader.getSubtitles());
+      this.phoneContent = configLoader.getPhones();
+    } else {
+      // Empty fallbacks - content must be defined in config.json
+      this.modalContent = {};
+      this.subtitles = {
+        // Only system messages that don't depend on content pack
+        "subtitle_comingsoon": { text: "COMING SOON!" },
+        "subtitle_secretfound": { text: "CONGRATULATIONS!" },
+        "subtitle_Guest": { text: "You don't have access to this feature" }
+      };
+      this.phoneContent = {};
+    }
     
     // DOM references
     this.subtitleElement = document.querySelector('.subtitle');
@@ -128,6 +28,12 @@ export class UIManager {
     this.modalNoteContent = document.querySelector('.modal-note');
     this.modalBgOverlay = document.querySelector('.modal-bg-overlay');
     this.modalExitButton = document.querySelector('.modal-exit-button');
+    this.modalPrevButton = document.querySelector('.modal-prev-button');
+    this.modalNextButton = document.querySelector('.modal-next-button');
+    
+    // Multi-page note state
+    this.currentNotePages = null;  // Array of page strings (or null for single-page)
+    this.currentPageIndex = 0;
     this.phone = document.querySelector('.phone');
     this.phoneTitle = document.querySelector('.album-title');
     this.phoneDate = document.querySelector('.album-date');
@@ -139,6 +45,24 @@ export class UIManager {
     this.photoCloseButton = document.querySelector('.photo-close-button');
     
     this.setupEventListeners();
+  }
+
+  // Convert config subtitles format to internal format
+  formatSubtitles(subtitles) {
+    const formatted = {};
+    for (const [key, value] of Object.entries(subtitles)) {
+      formatted[key] = { text: value };
+    }
+    return formatted;
+  }
+
+  // Update content from config (for dynamic reloading)
+  updateFromConfig(configLoader) {
+    if (configLoader && configLoader.loaded) {
+      this.modalContent = configLoader.getNotes();
+      this.subtitles = this.formatSubtitles(configLoader.getSubtitles());
+      this.phoneContent = configLoader.getPhones();
+    }
   }
 
   setupEventListeners() {
@@ -175,40 +99,263 @@ export class UIManager {
 
     this.modalExitButton.addEventListener('click', () => this.hideModal());
     this.phoneExitButton.addEventListener('click', () => this.hidePhone());
+    
+    // Multi-page note navigation
+    if (this.modalPrevButton) {
+      this.modalPrevButton.addEventListener('click', () => this.prevNotePage());
+    }
+    if (this.modalNextButton) {
+      this.modalNextButton.addEventListener('click', () => this.nextNotePage());
+    }
+  }
+
+  // Helper to get content with fallback (building-specific first, then generic)
+  getContentWithFallback(contentMap, key) {
+    // Try exact key first (e.g., "b1_note_1" or "main_note_1")
+    if (contentMap[key]) {
+      return contentMap[key];
+    }
+    
+    // If building-specific key, try fallback to generic (e.g., "b1_note_1" -> "note_1")
+    const buildingMatch = key.match(/^b\d+_(note|phone|tape|item|secret)_(\d+)$/i);
+    if (buildingMatch) {
+      const genericKey = `${buildingMatch[1]}_${buildingMatch[2]}`;
+      if (contentMap[genericKey]) {
+        return contentMap[genericKey];
+      }
+    }
+    
+    // If main-map key, try fallback to generic (e.g., "main_note_1" -> "note_1")
+    const mainMatch = key.match(/^main_(note|phone|tape|item|secret)_(\d+)$/i);
+    if (mainMatch) {
+      const genericKey = `${mainMatch[1]}_${mainMatch[2]}`;
+      if (contentMap[genericKey]) {
+        return contentMap[genericKey];
+      }
+    }
+    
+    return null;
   }
 
   showModal(id) {
     this.modalBgOverlay.classList.remove("hidden");
-    this.modalBgOverlay.style.cssText = "display: block !important; pointer-events: auto !important; opacity: 1 !important; visibility: visible !important;";
     
-    const content = this.modalContent[id];
+    const content = this.getContentWithFallback(this.modalContent, id);
     if (content) {
-      this.modal.classList.remove('purple-theme', 'yellow-theme');
-      if (content.theme && content.theme !== 'default') {
-        this.modal.classList.add(content.theme);
+      // Reset any previous custom colors
+      this.modal.style.removeProperty('--modal-accent-color');
+      this.modal.style.removeProperty('--modal-bg-color');
+      this.modal.style.removeProperty('--modal-text-color');
+      this.modal.classList.remove('custom-theme');
+      
+      // Apply color from config (hex code)
+      if (content.color) {
+        this.modal.style.setProperty('--modal-accent-color', content.color);
+        if (content.bgColor) {
+          this.modal.style.setProperty('--modal-bg-color', content.bgColor);
+        }
+        if (content.textColor) {
+          this.modal.style.setProperty('--modal-text-color', content.textColor);
+        }
+        this.modal.classList.add('custom-theme');
       }
+      
       this.modalTitle.textContent = content.title;
-      this.modalNoteContent.innerHTML = content.content.replace(/\n/g, '<br>');
+      
+      // Multi-page support: use pages array if available, else fall back to content string
+      if (content.pages && Array.isArray(content.pages) && content.pages.length > 0) {
+        this.currentNotePages = content.pages;
+        this.currentPageIndex = 0;
+        this.renderNotePage();
+      } else {
+        // Single page (legacy content field)
+        this.currentNotePages = null;
+        this.currentPageIndex = 0;
+        this.modalNoteContent.innerHTML = (content.content || '').replace(/\n/g, '<br>');
+        this.updatePageButtons();
+      }
+      
       this.modal.classList.remove('hidden');
-      this.modal.style.cssText = "display: block !important; pointer-events: auto !important; opacity: 1 !important; visibility: visible !important;";
+    } else {
+    }
+  }
+  
+  // Render the current page of a multi-page note
+  renderNotePage() {
+    if (!this.currentNotePages) return;
+    const page = this.currentNotePages[this.currentPageIndex];
+    if (!page) return;
+
+    // Support interactive page objects (e.g. valentine question)
+    if (typeof page === 'object' && page.type === 'valentine') {
+      this._renderValentinePage(page);
+    } else {
+      const pageText = typeof page === 'string' ? page : (page.content || '');
+      this.modalNoteContent.innerHTML = pageText.replace(/\n/g, '<br>');
+    }
+    this.updatePageButtons();
+  }
+
+  // Render a valentine question page with Yes/No buttons
+  _renderValentinePage(page) {
+    this._valentineNoClicks = 0;
+    const question = page.question || 'Will you be my valentine?';
+    const yesText = page.yesText || 'Yes 💖';
+    const noText = page.noText || 'No';
+    const successText = page.successText || '💖 I love you! 💖';
+    this.modalNoteContent.innerHTML = `
+      <div class="valentine-question">
+        <p class="valentine-question-text">${question}</p>
+        <div class="valentine-buttons">
+          <button class="valentine-yes-btn">${yesText}</button>
+          <button class="valentine-no-btn">${noText}</button>
+        </div>
+      </div>
+    `;
+    const yesBtn = this.modalNoteContent.querySelector('.valentine-yes-btn');
+    const noBtn = this.modalNoteContent.querySelector('.valentine-no-btn');
+    
+    // Initialize NO button for smooth transitions - set initial position relative state
+    noBtn.style.position = 'relative';
+    noBtn.style.left = '0';
+    noBtn.style.top = '0';
+
+    yesBtn.addEventListener('click', () => {
+      // Show a brief celebration then close
+      this.modalNoteContent.innerHTML = `<p class="valentine-success-text">${successText}</p>`;
+      if (!this.soundManager.isMuted) {
+        // Use character-specific response voice if available
+        const charVoice = this.getCharacterResponseVoice() || 'clickSFX';
+        this.soundManager.play(charVoice);
+      }
+      
+      // Check if cinematic config exists on this page
+      if (page.cinematic && typeof window.startSpaceCinematic === 'function') {
+        const cinematicConfig = { ...page.cinematic };
+        if (!cinematicConfig.text) cinematicConfig.text = successText;
+        setTimeout(() => {
+          this.hideModal();
+          // Small delay then start cinematic
+          setTimeout(() => {
+            window.startSpaceCinematic(cinematicConfig);
+            // Auto-end cinematic after text finishes
+            const duration = cinematicConfig.duration || (cinematicConfig.text.length * 80 + 10000);
+            setTimeout(() => {
+              if (typeof window.endSpaceCinematic === 'function') {
+                window.endSpaceCinematic();
+              }
+            }, duration);
+          }, 500);
+        }, 1500);
+      } else {
+        setTimeout(() => this.hideModal(), 2000);
+      }
+    });
+
+    noBtn.addEventListener('click', () => {
+      this._valentineNoClicks++;
+      if (this._valentineNoClicks >= 5) {
+        noBtn.style.opacity = '0';
+        noBtn.style.pointerEvents = 'none';
+        setTimeout(() => { noBtn.style.display = 'none'; }, 400);
+      } else {
+        // Smoothly move the No button to a random position within the modal
+        const modalRect = this.modalNoteContent.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+        const maxX = modalRect.width - btnRect.width - 20;
+        const maxY = modalRect.height - btnRect.height - 20;
+        const randomX = Math.floor(Math.random() * maxX) - maxX / 2;
+        const randomY = Math.floor(Math.random() * maxY) - maxY / 2;
+        noBtn.style.left = `${randomX}px`;
+        noBtn.style.top = `${randomY}px`;
+        // Shrink No button slightly each time
+        const scale = 1 - (this._valentineNoClicks * 0.1);
+        noBtn.style.transform = `scale(${scale})`;
+        // Grow Yes button each time No is pressed
+        const yesScale = 1 + (this._valentineNoClicks * 0.12);
+        yesBtn.style.transform = `scale(${yesScale})`;
+      }
+      if (!this.soundManager.isMuted) this.soundManager.play('errorSFX');
+    });
+  }
+  
+  // Update visibility and state of prev/next buttons
+  updatePageButtons() {
+    if (!this.currentNotePages || this.currentNotePages.length <= 1) {
+      // Single page or no pages — hide both buttons
+      if (this.modalPrevButton) this.modalPrevButton.style.display = 'none';
+      if (this.modalNextButton) this.modalNextButton.style.display = 'none';
+    } else {
+      // Multi-page — show buttons, disable at boundaries
+      if (this.modalPrevButton) {
+        this.modalPrevButton.style.display = '';
+        this.modalPrevButton.disabled = this.currentPageIndex === 0;
+      }
+      if (this.modalNextButton) {
+        this.modalNextButton.style.display = '';
+        this.modalNextButton.disabled = this.currentPageIndex >= this.currentNotePages.length - 1;
+      }
+    }
+  }
+  
+  // Navigate to next page
+  nextNotePage() {
+    if (!this.currentNotePages) return;
+    if (this.currentPageIndex < this.currentNotePages.length - 1) {
+      this.currentPageIndex++;
+      this.renderNotePage();
+      if (!this.soundManager.isMuted) {
+        this.soundManager.play("clickSFX");
+      }
+    }
+  }
+  
+  // Navigate to previous page
+  prevNotePage() {
+    if (!this.currentNotePages) return;
+    if (this.currentPageIndex > 0) {
+      this.currentPageIndex--;
+      this.renderNotePage();
+      if (!this.soundManager.isMuted) {
+        this.soundManager.play("clickSFX");
+      }
     }
   }
 
   hideModal() {
     this.modalBgOverlay.classList.add("hidden");
-    this.modalBgOverlay.style.display = "none";
     this.modal.classList.add('hidden');
-    this.modal.style.display = "none";
-    this.modal.classList.remove('purple-theme', 'yellow-theme');
+    this.modal.classList.remove('custom-theme');
+    this.modal.style.removeProperty('--modal-accent-color');
+    this.modal.style.removeProperty('--modal-bg-color');
+    this.modal.style.removeProperty('--modal-text-color');
+    // Reset multi-page note state
+    this.currentNotePages = null;
+    this.currentPageIndex = 0;
+    if (this.modalPrevButton) this.modalPrevButton.style.display = 'none';
+    if (this.modalNextButton) this.modalNextButton.style.display = 'none';
     // Re-enable character interaction by calling main.js function
-    resetCharacterReady();
-    if (!this.soundManager.isMuted) {
+    if (typeof window.resetCharacterReady === 'function') {
+      window.resetCharacterReady();
+    }
+    // Don't play sound if cinematic is active (cinematic will handle its own audio)
+    if (!this.soundManager.isMuted && !window.cinematicActive) {
       this.soundManager.play("paperSFX");
     }
   }
 
+  // Get the current character's response voice from config
+  getCharacterResponseVoice() {
+    if (typeof window.getLoadedCharacterConfig !== 'function') return null;
+    const charConfig = window.getLoadedCharacterConfig();
+    if (charConfig && charConfig.responseVoice) {
+      return charConfig.responseVoice + 'SFX';
+    }
+    return null;
+  }
+
   showPhone(phoneId) {
-    const content = this.phoneContent[phoneId];
+    const content = this.getContentWithFallback(this.phoneContent, phoneId);
     if (content) {
       this.phoneTitle.textContent = content.title;
       this.phoneDate.textContent = content.date;
@@ -231,6 +378,7 @@ export class UIManager {
       });
       this.phoneBgOverlay.classList.remove('hidden');
       this.phone.classList.add('show');
+    } else {
     }
   }
 

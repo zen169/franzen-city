@@ -43,22 +43,29 @@ export class GameLogic {
     
     // Game state flags (synced from main.js)
     this.characteronbike = false;
-    this.frommixue = false;
-    this.fromchatime = false;
-    this.frommcdo = false;
+    this.currentBuildingId = null; // New generic building state (null = main area)
+    this.isInMain = true;
     this.camflip = false;
     
-    // Item states
-    this.itemapple = false;
-    this.itemicecream = false;
-    this.itemmilktea = false;
-    this.itemburger = false;
+    // Collectible tracking - generic system
+    // Tracks collected items by name (e.g., "collectible_1", "collectible_2")
+    this.collectedItems = new Set();
+    this.requiredCollectibles = []; // Populated from config
     this.secretfound = false;
+    
+    // Legacy item states (for backward compatibility)
+    // These are now computed properties based on collectedItems
+    this._legacyItems = {
+      itemapple: false,
+      itemicecream: false,
+      itemmilktea: false,
+      itemburger: false
+    };
     
     // Callbacks
     this.onCameraFlip = null;
     this.onCameraFlip2 = null;
-    this.onGOcity = null;
+    this.onGOmain = null;
     this.onAddSqueezeAnimation = null;
     this.onPlaySound = null;
     this.onStopSound = null;
@@ -80,7 +87,7 @@ export class GameLogic {
   setCallbacks(callbacks) {
     this.onCameraFlip = callbacks.onCameraFlip;
     this.onCameraFlip2 = callbacks.onCameraFlip2;
-    this.onGOcity = callbacks.onGOcity;
+    this.onGOmain = callbacks.onGOmain;
     this.onAddSqueezeAnimation = callbacks.onAddSqueezeAnimation;
     this.onPlaySound = callbacks.onPlaySound;
     this.onStopSound = callbacks.onStopSound;
@@ -89,17 +96,64 @@ export class GameLogic {
     this.soundManager = callbacks.soundManager;
   }
 
+  // Set required collectibles from config
+  setRequiredCollectibles(collectibles) {
+    this.requiredCollectibles = collectibles || [];
+  }
+
+  // Collect an item
+  collectItem(itemName) {
+    if (!this.collectedItems.has(itemName)) {
+      this.collectedItems.add(itemName);
+      
+      // Check if all required collectibles are found
+      this.checkAllCollected();
+      return true;
+    }
+    return false;
+  }
+
+  // Check if all required collectibles are found
+  checkAllCollected() {
+    if (this.secretfound) return; // Already found
+    
+    const allCollected = this.requiredCollectibles.every(
+      item => this.collectedItems.has(item)
+    );
+    
+    if (allCollected && this.requiredCollectibles.length > 0) {
+      this.secretfound = true;
+      return true;
+    }
+    return false;
+  }
+
+  // Get collection progress
+  getCollectionProgress() {
+    const collected = this.requiredCollectibles.filter(
+      item => this.collectedItems.has(item)
+    ).length;
+    return {
+      collected,
+      total: this.requiredCollectibles.length,
+      percentage: this.requiredCollectibles.length > 0 
+        ? Math.round((collected / this.requiredCollectibles.length) * 100) 
+        : 0
+    };
+  }
+
   // Sync state from main.js
   syncState(state) {
     if (state.characteronbike !== undefined) this.characteronbike = state.characteronbike;
-    if (state.frommixue !== undefined) this.frommixue = state.frommixue;
-    if (state.fromchatime !== undefined) this.fromchatime = state.fromchatime;
-    if (state.frommcdo !== undefined) this.frommcdo = state.frommcdo;
+    if (state.currentBuildingId !== undefined) this.currentBuildingId = state.currentBuildingId;
+    if (state.isInMain !== undefined) this.isInMain = state.isInMain;
     if (state.camflip !== undefined) this.camflip = state.camflip;
-    if (state.itemapple !== undefined) this.itemapple = state.itemapple;
-    if (state.itemicecream !== undefined) this.itemicecream = state.itemicecream;
-    if (state.itemmilktea !== undefined) this.itemmilktea = state.itemmilktea;
-    if (state.itemburger !== undefined) this.itemburger = state.itemburger;
+    
+    // Legacy item sync - convert to collectible system
+    if (state.itemapple !== undefined && state.itemapple) this.collectedItems.add('collectible_1');
+    if (state.itemicecream !== undefined && state.itemicecream) this.collectedItems.add('collectible_2');
+    if (state.itemmilktea !== undefined && state.itemmilktea) this.collectedItems.add('collectible_3');
+    if (state.itemburger !== undefined && state.itemburger) this.collectedItems.add('collectible_4');
   }
 
   // Get current state
@@ -145,8 +199,8 @@ export class GameLogic {
   updatePlayer() {
     if (!this.character.instance) return;
     
-    // Camera flip logic
-    if (!this.frommixue && !this.fromchatime && !this.frommcdo) {
+    // Camera flip logic - only when in main area
+    if (this.isInMain) {
       if (this.character.instance.position.z > 3 && this.character.instance.position.z < 9) {
         if (!this.camflip && this.onCameraFlip) {
           this.onCameraFlip();
@@ -162,7 +216,7 @@ export class GameLogic {
     
     // Respawn if fallen
     if (this.character.instance.position.y < -20) {
-      if (this.onGOcity) this.onGOcity();
+      if (this.onGOmain) this.onGOmain();
       return;
     }
     

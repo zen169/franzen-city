@@ -1,10 +1,13 @@
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, Menu } = require('electron');
 const path = require('path');
 const isDev = require('electron-is-dev');
 
 let mainWindow;
 
 function createWindow() {
+  // Remove the menu bar completely
+  Menu.setApplicationMenu(null);
+
   // Get screen dimensions for responsive sizing
   const { screen } = require('electron');
   const primaryDisplay = screen.getPrimaryDisplay();
@@ -20,7 +23,8 @@ function createWindow() {
     minWidth: 800,
     minHeight: 600,
     center: true,  // Center window on screen
-    icon: path.join(__dirname, 'media', 'favicon.ico'),
+    autoHideMenuBar: true,
+    icon: path.join(__dirname, 'media', 'icon-525.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

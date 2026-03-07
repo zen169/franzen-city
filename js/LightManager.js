@@ -4,7 +4,7 @@ export class LightManager {
   constructor(THREE) {
     this.THREE = THREE;
     this.mixueLights = [];
-    this.cityLights = [];
+    this.mainLights = [];
     this.chatimeLights = [];
     this.mcdoLights = [];
     this.originalMaterials = {};
@@ -38,34 +38,34 @@ export class LightManager {
     scene.add( rectLight4 ); 
     this.mixueLights.push(rectLight4);
 
-    // City lights
+    // Main area lights
     const rectLight5 = new THREE.RectAreaLight( 0x6B6BA0, intensity , 20, 7 );
     rectLight5.position.set( -97, 17.3, -26);
     rectLight5.lookAt(-97, 20, 1000);
     rectLight5.userData.originalIntensity = intensity ;
     scene.add( rectLight5 );
-    this.cityLights.push(rectLight5);
+    this.mainLights.push(rectLight5);
 
     const rectLight6 = new THREE.RectAreaLight( 0x86A5A5, intensity , 20, 7 );
     rectLight6.position.set( -10, 17.3, -25);
     rectLight6.lookAt(-10, 20, 1000);
     rectLight6.userData.originalIntensity = intensity ;
     scene.add( rectLight6 );
-    this.cityLights.push(rectLight6);
+    this.mainLights.push(rectLight6);
 
     const rectLight7 = new THREE.RectAreaLight( 0x6286A5, intensity , 28, 7 );
     rectLight7.position.set( 88, 17.3, -66);
     rectLight7.lookAt(88, 20, 1000);
     rectLight7.userData.originalIntensity = intensity ;
     scene.add( rectLight7 );
-    this.cityLights.push(rectLight7);
+    this.mainLights.push(rectLight7);
 
     const rectLight10 = new THREE.RectAreaLight( 0xFFFFFF, intensity * 0.3 , 15, 3 );
     rectLight10.position.set( 82, 25.3, -66);
     rectLight10.lookAt(82, 20, 1000);
     rectLight10.userData.originalIntensity = intensity * 0.3 ;
     scene.add( rectLight10 );
-    this.cityLights.push(rectLight10);
+    this.mainLights.push(rectLight10);
 
     const spotLight1 = new THREE.SpotLight(0xFFD897, 1, 50, Math.PI / 4, 0.5, 2);
     spotLight1.position.set(33.7, 33, 21.5);
@@ -74,7 +74,7 @@ export class LightManager {
     scene.add(spotLight1.target);
     spotLight1.castShadow = false;
     spotLight1.userData.originalIntensity = 1;
-    this.cityLights.push(spotLight1);
+    this.mainLights.push(spotLight1);
 
     const spotLight2 = new THREE.SpotLight(0xFFD897, 1, 50, Math.PI / 4, 0.5, 2);
     spotLight2.position.set(-25.7, 33, 21.5);
@@ -83,7 +83,7 @@ export class LightManager {
     scene.add(spotLight2.target);
     spotLight2.castShadow = false;
     spotLight2.userData.originalIntensity = 1;
-    this.cityLights.push(spotLight2);
+    this.mainLights.push(spotLight2);
 
     // Chatime lights
     const rectLight11 = new THREE.RectAreaLight( 0xDA716D, 1.5, 3, 2.4 );
@@ -291,8 +291,8 @@ export class LightManager {
     });
   }
 
-  turnOffCityLightsFade() {
-    this.cityLights.forEach(light => {
+  turnOffMainLightsFade() {
+    this.mainLights.forEach(light => {
       gsap.to(light, {
         intensity: 0,
         duration: 1.0,
@@ -311,8 +311,8 @@ export class LightManager {
     });
   }
 
-  turnOnCityLightsFade() {
-    this.cityLights.forEach(light => {
+  turnOnMainLightsFade() {
+    this.mainLights.forEach(light => {
       gsap.to(light, {
         intensity: light.userData.originalIntensity,
         duration: 1.0,
@@ -327,8 +327,8 @@ export class LightManager {
     });
   }
 
-  turnOffCityLights() {
-    this.cityLights.forEach(light => {
+  turnOffMainLights() {
+    this.mainLights.forEach(light => {
       light.intensity = 0;
     });
   }
@@ -339,8 +339,8 @@ export class LightManager {
     });
   }
 
-  turnOnCityLights() {
-    this.cityLights.forEach(light => {
+  turnOnMainLights() {
+    this.mainLights.forEach(light => {
       light.intensity = light.userData.originalIntensity;
     });
   }
@@ -359,7 +359,7 @@ export class LightManager {
 
   // Get all rect lights combined
   getAllRectLights() {
-    return [...this.mixueLights, ...this.cityLights, ...this.chatimeLights, ...this.mcdoLights];
+    return [...this.mixueLights, ...this.mainLights, ...this.chatimeLights, ...this.mcdoLights];
   }
 
   // Store original intensities for all lights
@@ -421,7 +421,7 @@ export class LightManager {
     } else if (frommcdo === true) {
       this.turnOffMcdoLights();
     } else {
-      this.turnOffCityLights();
+      this.turnOffMainLights();
     }
     if (frommixue === true) {
       this.lightObjects.forEach(lightName => {
@@ -560,4 +560,160 @@ export class LightManager {
         object.material.needsUpdate = true;
       }
     }
-  }}
+  }
+
+  // Performance Mode: Disable all area lights (they're very expensive to render)
+  disableAreaLights() {
+    this.getAllRectLights().forEach(light => {
+      light.visible = false;
+    });
+  }
+
+  // Re-enable area lights
+  enableAreaLights() {
+    this.getAllRectLights().forEach(light => {
+      light.visible = true;
+    });
+  }
+
+  // ============================================
+  // GENERIC BUILDING LIGHT METHODS
+  // These use building ID ("1", "2", "3", etc.) instead of hardcoded names
+  // ============================================
+
+  // Get lights array for a building by ID
+  getBuildingLights(buildingId) {
+    switch (buildingId) {
+      case "1": return this.mixueLights;
+      case "2": return this.chatimeLights;
+      case "3": return this.mcdoLights;
+      default: return [];
+    }
+  }
+
+  // Get light objects array for a building by ID
+  getBuildingLightObjects(buildingId) {
+    switch (buildingId) {
+      case "1": return this.lightObjects || [];
+      case "2": return this.lightObjects2 || [];
+      case "3": return this.lightObjects3 || [];
+      default: return [];
+    }
+  }
+
+  // Get original materials storage for a building by ID
+  getBuildingOriginalMaterials(buildingId) {
+    switch (buildingId) {
+      case "1": return this.originalMaterials;
+      case "2": return this.originalMaterials2;
+      case "3": return this.originalMaterials3;
+      default: return {};
+    }
+  }
+
+  // Generic turn on building lights
+  turnOnBuildingLights(buildingId) {
+    const lights = this.getBuildingLights(buildingId);
+    lights.forEach(light => {
+      light.intensity = light.userData.originalIntensity;
+    });
+  }
+
+  // Generic turn off building lights
+  turnOffBuildingLights(buildingId) {
+    const lights = this.getBuildingLights(buildingId);
+    lights.forEach(light => {
+      light.intensity = 0;
+    });
+  }
+
+  // Generic turn on building lights with fade
+  turnOnBuildingLightsFade(buildingId) {
+    const lights = this.getBuildingLights(buildingId);
+    lights.forEach(light => {
+      gsap.to(light, {
+        intensity: light.userData.originalIntensity,
+        duration: 1.0,
+        ease: "power2.inOut"
+      });
+    });
+  }
+
+  // Generic turn off building lights with fade
+  turnOffBuildingLightsFade(buildingId) {
+    const lights = this.getBuildingLights(buildingId);
+    lights.forEach(light => {
+      gsap.to(light, {
+        intensity: 0,
+        duration: 1.0,
+        ease: "power2.inOut"
+      });
+    });
+  }
+
+  // Generic light on for building (replaces lightOn with boolean flags)
+  lightOnForBuilding(day, buildingId) {
+    if (day === false) {
+      this.turnOnBuildingLights(buildingId);
+    }
+    
+    const lightObjects = this.getBuildingLightObjects(buildingId);
+    const originalMaterials = this.getBuildingOriginalMaterials(buildingId);
+    
+    lightObjects.forEach(lightName => {
+      const lightMesh = this.scene.getObjectByName(lightName);
+      const original = originalMaterials[lightName];
+      if (lightMesh && lightMesh.material && original) {
+        if (Array.isArray(lightMesh.material)) {
+          lightMesh.material.forEach((mat, index) => {
+            if (original[index]) {
+              mat.color.setRGB(original[index].color.r, original[index].color.g, original[index].color.b);
+              if (mat.emissive) {
+                mat.emissive.setRGB(original[index].emissive.r, original[index].emissive.g, original[index].emissive.b);
+              }
+              mat.emissiveIntensity = original[index].emissiveIntensity;
+              mat.needsUpdate = true;
+            }
+          });
+        } else {
+          lightMesh.material.color.setRGB(original.color.r, original.color.g, original.color.b);
+          if (lightMesh.material.emissive) {
+            lightMesh.material.emissive.setRGB(original.emissive.r, original.emissive.g, original.emissive.b);
+          }
+          lightMesh.material.emissiveIntensity = original.emissiveIntensity;
+          lightMesh.material.needsUpdate = true;
+        }
+      }
+    });
+  }
+
+  // Generic light off for building (replaces lightOff with boolean flags)
+  lightOffForBuilding(buildingId) {
+    this.turnOffBuildingLights(buildingId);
+    
+    const lightObjects = this.getBuildingLightObjects(buildingId);
+    
+    lightObjects.forEach(lightName => {
+      const lightMesh = this.scene.getObjectByName(lightName);
+      if (lightMesh && lightMesh.material) {
+        if (Array.isArray(lightMesh.material)) {
+          lightMesh.material.forEach(mat => {
+            mat.color.setRGB(0, 0, 0);
+            if (mat.emissive) {
+              mat.emissive.setRGB(0, 0, 0);
+            }
+            mat.emissiveIntensity = 0;
+            mat.needsUpdate = true;
+          });
+        } else {
+          lightMesh.material.color.setRGB(0, 0, 0);
+          if (lightMesh.material.emissive) {
+            lightMesh.material.emissive.setRGB(0, 0, 0);
+          }
+          lightMesh.material.emissiveIntensity = 0;
+          lightMesh.material.needsUpdate = true;
+        }
+      }
+    });
+  }
+}
