@@ -1,0 +1,7 @@
+Place your sound files here in OGG format.
+
+Recommended sounds:
+- click.ogg (UI clicks)
+- footstep.ogg (walking)
+- ambient.ogg (background)
+- music.ogg (location music)

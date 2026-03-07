@@ -1,0 +1,11 @@
+Place your city.glb model file here.
+
+Required 3D objects in your model:
+- Collider (collision mesh)
+- {Username}_Spawn (spawn points)
+- Note_one, Note_two, etc (interactive notes)
+- Phone_one, Phone_two, etc (photo albums)
+- Subtitle_* (trigger zones)
+- Secret_* (hidden collectibles)
+- Tape_* (music tapes)
+- Bike (rideable vehicle)

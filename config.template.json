@@ -1,0 +1,270 @@
+{
+  "game": {
+    "name": "Memory City",
+    "title": "Memory City - Your Love Story",
+    "version": "1.0.0",
+    "description": "A personalized memory game celebrating your relationship"
+  },
+
+  "users": {
+    "person1": {
+      "username": "partner1",
+      "password": "yourpassword1",
+      "type": "primary"
+    },
+    "person2": {
+      "username": "partner2", 
+      "password": "yourpassword2",
+      "type": "secondary"
+    },
+    "guest": {
+      "username": "guest",
+      "password": "guest",
+      "type": "guest"
+    }
+  },
+
+  "model": {
+    "city": "./models/city.glb"
+  },
+
+  "locations": {
+    "Location_One": {
+      "name": "First Date Spot",
+      "description": "Where it all began"
+    },
+    "Location_Two": {
+      "name": "Favorite Restaurant",
+      "description": "Your go-to dinner place"
+    },
+    "Location_Three": {
+      "name": "Special Place",
+      "description": "A meaningful location"
+    }
+  },
+
+  "interactables": {
+    "secrets": ["Secret_one", "Secret_two", "Secret_three"],
+    "tapes": ["Tape_one", "Tape_two"],
+    "animals": {
+      "frog": "Frog",
+      "dove": "Dove",
+      "crow": "Crow",
+      "duck": "Duck"
+    }
+  },
+
+  "notes": {
+    "Note_one": {
+      "title": "Love Letter",
+      "content": "Write a heartfelt message here.<br><br>You can use <strong>bold</strong> and <em>italic</em> text.<br><br>Add line breaks with &lt;br&gt; tags."
+    },
+    "Note_two": {
+      "title": "Memory",
+      "content": "Describe a special memory you share together."
+    },
+    "Note_three": {
+      "title": "Promise",
+      "content": "Write about your hopes and dreams for the future."
+    }
+  },
+
+  "phones": {
+    "Phone_one": {
+      "title": "First Date",
+      "date": "January 1, 2025 / Location Name",
+      "photos": [
+        { "src": "./media/album1/photo1.webp", "fullsize": "./media/album1/photo1.webp" },
+        { "src": "./media/album1/photo2.webp", "fullsize": "./media/album1/photo2.webp" },
+        { "src": "./media/album1/photo3.webp", "fullsize": "./media/album1/photo3.webp" },
+        { "src": "./media/album1/photo4.webp", "fullsize": "./media/album1/photo4.webp" }
+      ]
+    },
+    "Phone_two": {
+      "title": "Anniversary",
+      "date": "February 14, 2025 / Location Name",
+      "photos": [
+        { "src": "./media/album2/photo1.webp", "fullsize": "./media/album2/photo1.webp" },
+        { "src": "./media/album2/photo2.webp", "fullsize": "./media/album2/photo2.webp" },
+        { "src": "./media/album2/photo3.webp", "fullsize": "./media/album2/photo3.webp" },
+        { "src": "./media/album2/photo4.webp", "fullsize": "./media/album2/photo4.webp" }
+      ]
+    }
+  },
+
+  "subtitles": {
+    "Subtitle_entrance": "Welcome to your special place!",
+    "Subtitle_location1": "This is where you had your first date...",
+    "Subtitle_location2": "Remember all the laughs here?",
+    "Subtitle_secret": "You found a hidden spot!"
+  },
+
+  "triggers": {
+    "_comment": "Name objects in your 3D model as Trigger_* and define their actions here",
+    
+    "Trigger_building1_enter": {
+      "action": "sequence",
+      "radius": 5,
+      "actions": [
+        { "action": "cameraFlip" },
+        { "action": "startMusic", "music": "music1" },
+        { "action": "showSubtitle", "subtitle": "Welcome to the first building!" }
+      ],
+      "onExit": { "action": "stopMusic" }
+    },
+    "Trigger_building1_exit": {
+      "action": "cameraFlip2",
+      "radius": 3
+    },
+    "Trigger_secret_area": {
+      "action": "showSubtitle",
+      "subtitle": "You found a secret spot!",
+      "radius": 2
+    },
+    "Trigger_teleport_home": {
+      "action": "teleport",
+      "destination": { "x": 0, "y": 0, "z": 0 },
+      "radius": 2
+    }
+  },
+
+  "lights": {
+    "_comment": "Name objects in your 3D model as Light_* and define their properties here",
+    
+    "Light_sign_1": {
+      "type": "rectarea",
+      "color": "#ff6600",
+      "intensity": 5,
+      "width": 8,
+      "height": 3
+    },
+    "Light_inside_1": {
+      "type": "point",
+      "color": "#ffffee",
+      "intensity": 2,
+      "distance": 20
+    },
+    "Light_street_lamp": {
+      "type": "spot",
+      "color": "#ffeecc",
+      "intensity": 3,
+      "distance": 30,
+      "angle": 60,
+      "penumbra": 0.5,
+      "castShadow": true,
+      "shadowMapSize": 512
+    },
+    "Light_ambient": {
+      "type": "ambient",
+      "color": "#404050",
+      "intensity": 0.5
+    }
+  },
+
+  "buildings": {
+    "_comment": "Name objects in your 3D model as enter_building_* and exit_building_* for building portals",
+    
+    "enter_building_1": {
+      "name": "First Date Cafe",
+      "subtitle": "Where it all began...",
+      "music": "music1",
+      "enterSound": "chime",
+      "exitSound": "chime",
+      "radius": 3,
+      "cameraFlip": true
+    },
+    "exit_building_1": {
+      "name": "First Date Cafe",
+      "radius": 2
+    },
+    "enter_building_2": {
+      "name": "Your Restaurant",
+      "subtitle": "So many dinners here!",
+      "music": "music2",
+      "enterSound": "chime",
+      "radius": 3,
+      "cameraFlip": true
+    },
+    "exit_building_2": {
+      "name": "Your Restaurant",
+      "radius": 2
+    }
+  },
+
+  "animals": {
+    "_comment": "Name objects in your 3D model as pet_* or animal_* for pets/animals",
+    
+    "pet_cat": {
+      "name": "Kitty",
+      "sound": "meow",
+      "subtitle": "Meow!",
+      "canFollow": true,
+      "follow": {
+        "minDistance": 2,
+        "maxDistance": 10,
+        "speed": 3
+      }
+    },
+    "pet_dog": {
+      "name": "Buddy",
+      "sound": "bark",
+      "subtitle": "Woof!",
+      "canFollow": true,
+      "autoFollow": false
+    },
+    "animal_bird": {
+      "name": "Birdie",
+      "sound": "chirp",
+      "subtitle": "Tweet tweet!",
+      "canFollow": false
+    }
+  },
+
+  "interactiveObjects": {
+    "_comment": "Name objects in your 3D model as interactive_* for interactive objects",
+    
+    "interactive_note": {
+      "action": "showNote",
+      "sound": "paper"
+    },
+    "interactive_phone": {
+      "action": "showPhone",
+      "sound": "phone"
+    },
+    "interactive_secret": {
+      "action": "collectSecret",
+      "sound": "magic"
+    },
+    "interactive_bell": {
+      "action": "ringBell",
+      "sound": "bell"
+    },
+    "interactive_switch": {
+      "action": "toggleSwitch",
+      "sound": "click",
+      "defaultState": "off"
+    }
+  },
+
+  "sounds": {
+    "click": { "file": "click.ogg", "volume": 0.5, "loop": false },
+    "bush": { "file": "bush.ogg", "volume": 0.1, "loop": false },
+    "footstep": { "file": "footstep.ogg", "volume": 0.3, "loop": false },
+    "ambient": { "file": "ambient.ogg", "volume": 0.2, "loop": true },
+    "music1": { "file": "music1.ogg", "volume": 0.15, "loop": true }
+  },
+
+  "whatsNew": [
+    {
+      "version": "v1.0.0",
+      "items": [
+        "🏢 <strong>Your City</strong> - Explore your special places",
+        "📱 <strong>Photo Albums</strong> - Relive your memories",
+        "📝 <strong>Love Letters</strong> - Read personal messages",
+        "🎵 <strong>Music</strong> - Your favorite songs",
+        "🚲 <strong>Bike Riding</strong> - Ride around together",
+        "🔐 <strong>Secrets</strong> - Find hidden surprises"
+      ]
+    }
+  ]
+}

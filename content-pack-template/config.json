@@ -1,0 +1,123 @@
+{
+  "game": {
+    "name": "Our Memory City",
+    "title": "Our Memory City - A Love Story",
+    "version": "1.0.0",
+    "description": "A personalized memory game for [Partner 1] and [Partner 2]"
+  },
+
+  "users": {
+    "person1": {
+      "username": "partner1",
+      "password": "your_password_1",
+      "type": "primary"
+    },
+    "person2": {
+      "username": "partner2",
+      "password": "your_password_2",
+      "type": "secondary"
+    },
+    "guest": {
+      "username": "guest",
+      "password": "guest",
+      "type": "guest"
+    }
+  },
+
+  "model": {
+    "main": "./models/main.glb"
+  },
+
+  "locations": {
+    "Location_First_Date": {
+      "name": "First Date Café",
+      "description": "Where we first met"
+    },
+    "Location_Favorite_Restaurant": {
+      "name": "Our Favorite Restaurant",
+      "description": "Where we always go"
+    },
+    "Location_Special_Place": {
+      "name": "Special Place",
+      "description": "Our secret spot"
+    }
+  },
+
+  "interactables": {
+    "secrets": ["Secret_one", "Secret_two", "Secret_three"],
+    "tapes": ["Tape_one", "Tape_two"],
+    "animals": {
+      "frog": "Frog",
+      "dove": "Dove",
+      "crow": "Crow",
+      "duck": "Duck"
+    }
+  },
+
+  "notes": {
+    "Note_one": {
+      "title": "My First Letter",
+      "content": "Write your heartfelt message here...<br><br>You can use HTML like <strong>bold</strong> and <em>italic</em>.<br><br>Add line breaks with &lt;br&gt; tags."
+    },
+    "Note_two": {
+      "title": "Our Memory",
+      "content": "Describe a special memory you share together..."
+    },
+    "Note_three": {
+      "title": "My Promise",
+      "content": "Write about your hopes and dreams for the future..."
+    }
+  },
+
+  "phones": {
+    "Phone_one": {
+      "title": "First Date",
+      "date": "January 1, 2025 / First Date Café",
+      "photos": [
+        { "src": "./media/album1/photo1.webp", "fullsize": "./media/album1/photo1.webp" },
+        { "src": "./media/album1/photo2.webp", "fullsize": "./media/album1/photo2.webp" },
+        { "src": "./media/album1/photo3.webp", "fullsize": "./media/album1/photo3.webp" },
+        { "src": "./media/album1/photo4.webp", "fullsize": "./media/album1/photo4.webp" }
+      ]
+    },
+    "Phone_two": {
+      "title": "Anniversary",
+      "date": "February 14, 2025 / Favorite Restaurant",
+      "photos": [
+        { "src": "./media/album2/photo1.webp", "fullsize": "./media/album2/photo1.webp" },
+        { "src": "./media/album2/photo2.webp", "fullsize": "./media/album2/photo2.webp" },
+        { "src": "./media/album2/photo3.webp", "fullsize": "./media/album2/photo3.webp" },
+        { "src": "./media/album2/photo4.webp", "fullsize": "./media/album2/photo4.webp" }
+      ]
+    }
+  },
+
+  "subtitles": {
+    "Subtitle_entrance": "Welcome to your special city!",
+    "Subtitle_first_date": "This is where it all began...",
+    "Subtitle_restaurant": "So many meals shared here...",
+    "Subtitle_secret": "You found a hidden memory!"
+  },
+
+  "sounds": {
+    "click": { "file": "click.ogg", "volume": 0.5, "loop": false },
+    "bush": { "file": "bush.ogg", "volume": 0.1, "loop": false },
+    "footstep": { "file": "footstep.ogg", "volume": 0.3, "loop": false },
+    "ambient": { "file": "ambient.ogg", "volume": 0.2, "loop": true },
+    "music": { "file": "music.ogg", "volume": 0.15, "loop": true }
+  },
+
+  "whatsNew": [
+    {
+      "version": "v1.0.0",
+      "items": [
+        "🏙️ <strong>Your City</strong> - Explore your special places together",
+        "📱 <strong>Photo Albums</strong> - Relive your favorite memories",
+        "💌 <strong>Love Letters</strong> - Read heartfelt messages",
+        "🎵 <strong>Your Music</strong> - Listen to your songs",
+        "🚲 <strong>Ride Together</strong> - Explore on a bike",
+        "🔐 <strong>Hidden Secrets</strong> - Find special surprises"
+      ]
+    }
+  ]
+}

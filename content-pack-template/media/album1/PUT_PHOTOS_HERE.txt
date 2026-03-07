@@ -1,0 +1,4 @@
+Place your photos here in WebP format.
+
+Recommended size: 800x600 or similar aspect ratio
+File names should match config.json paths.
